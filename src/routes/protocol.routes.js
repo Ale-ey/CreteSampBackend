@@ -1,0 +1,303 @@
+const express = require('express');
+const { PrismaClient } = require('@prisma/client');
+const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
+
+const router = express.Router();
+const prisma = new PrismaClient();
+
+// All protocol routes require authentication
+router.use(authenticateToken);
+
+/**
+ * GET /api/v1/protocols
+ * Get all protocols or filtered protocols
+ */
+router.get('/', async (req, res) => {
+  try {
+    const {
+      orderNumber,
+      littroNumber,
+      kundNummer,
+      arbetsplatsNumber,
+      startDate,
+      endDate,
+      deleted
+    } = req.query;
+
+    const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'LAB_WORKER'].includes(req.user.user_role);
+    const isCustomer = req.user.user_role === 'CUSTOMER';
+
+    // Build filter
+    const where = {};
+
+    // Customers can only see their own protocols
+    if (isCustomer && req.user.kundNummer) {
+      where.kundNummer = req.user.kundNummer;
+    }
+
+    if (orderNumber) where.orderNumber = orderNumber;
+    if (littroNumber) where.littroNumber = littroNumber;
+    if (kundNummer && isAdmin) where.kundNummer = kundNummer;
+    if (arbetsplatsNumber) where.arbetsplatsNumber = arbetsplatsNumber;
+
+    // Filter by date range
+    if (startDate || endDate) {
+      where.createdAt = {};
+      if (startDate) where.createdAt.gte = new Date(startDate);
+      if (endDate) where.createdAt.lte = new Date(endDate);
+    }
+
+    // Filter deleted protocols
+    where.deleted = deleted === 'true' ? true : false;
+
+    const protocols = await prisma.provProtokoll.findMany({
+      where,
+      include: {
+        User: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      },
+      orderBy: {
+        createdAt: 'desc'
+      },
+      take: 100 // Limit results for mobile performance
+    });
+
+    return res.json({
+      success: true,
+      data: { protocols },
+      count: protocols.length
+    });
+  } catch (error) {
+    console.error('Get protocols error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while fetching protocols'
+    });
+  }
+});
+
+/**
+ * GET /api/v1/protocols/:id
+ * Get protocol by ID
+ */
+router.get('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const isCustomer = req.user.user_role === 'CUSTOMER';
+
+    const protocol = await prisma.provProtokoll.findUnique({
+      where: { id },
+      include: {
+        User: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      }
+    });
+
+    if (!protocol) {
+      return res.status(404).json({
+        error: 'Not found',
+        message: 'Protocol not found'
+      });
+    }
+
+    // Check permission for customers
+    if (isCustomer && protocol.kundNummer !== req.user.kundNummer) {
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: 'You do not have permission to view this protocol'
+      });
+    }
+
+    return res.json({
+      success: true,
+      data: { protocol }
+    });
+  } catch (error) {
+    console.error('Get protocol error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while fetching protocol'
+    });
+  }
+});
+
+/**
+ * GET /api/v1/protocols/search/:query
+ * Search protocols
+ */
+router.get('/search/:query', async (req, res) => {
+  try {
+    const { query } = req.params;
+    const isCustomer = req.user.user_role === 'CUSTOMER';
+
+    const where = {
+      OR: [
+        { orderNumber: { contains: query } },
+        { littroNumber: { contains: query } },
+        { kundName: { contains: query } },
+        { arbetsplatsAddress: { contains: query } }
+      ],
+      deleted: false
+    };
+
+    // Customers can only search their own protocols
+    if (isCustomer && req.user.kundNummer) {
+      where.kundNummer = req.user.kundNummer;
+    }
+
+    const protocols = await prisma.provProtokoll.findMany({
+      where,
+      include: {
+        User: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      },
+      orderBy: {
+        createdAt: 'desc'
+      },
+      take: 50
+    });
+
+    return res.json({
+      success: true,
+      data: { protocols },
+      count: protocols.length
+    });
+  } catch (error) {
+    console.error('Search protocols error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while searching protocols'
+    });
+  }
+});
+
+/**
+ * POST /api/v1/protocols
+ * Create new protocol
+ */
+router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), async (req, res) => {
+  try {
+    const protocolData = {
+      ...req.body,
+      userId: req.user.id,
+      createdBy: req.user.name
+    };
+
+    const protocol = await prisma.provProtokoll.create({
+      data: protocolData,
+      include: {
+        User: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      }
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Protocol created successfully',
+      data: { protocol }
+    });
+  } catch (error) {
+    console.error('Create protocol error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while creating protocol'
+    });
+  }
+});
+
+/**
+ * PUT /api/v1/protocols/:id
+ * Update protocol
+ */
+router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updateData = req.body;
+
+    const existingProtocol = await prisma.provProtokoll.findUnique({
+      where: { id }
+    });
+
+    if (!existingProtocol) {
+      return res.status(404).json({
+        error: 'Not found',
+        message: 'Protocol not found'
+      });
+    }
+
+    const protocol = await prisma.provProtokoll.update({
+      where: { id },
+      data: updateData,
+      include: {
+        User: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: 'Protocol updated successfully',
+      data: { protocol }
+    });
+  } catch (error) {
+    console.error('Update protocol error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while updating protocol'
+    });
+  }
+});
+
+/**
+ * DELETE /api/v1/protocols/:id
+ * Soft delete protocol
+ */
+router.delete('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const protocol = await prisma.provProtokoll.update({
+      where: { id },
+      data: { deleted: true }
+    });
+
+    return res.json({
+      success: true,
+      message: 'Protocol deleted successfully',
+      data: { protocol }
+    });
+  } catch (error) {
+    console.error('Delete protocol error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while deleting protocol'
+    });
+  }
+});
+
+module.exports = router;
