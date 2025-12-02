@@ -1,10 +1,9 @@
 const express = require('express');
-const { PrismaClient } = require('@prisma/client');
 const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
 const crypto = require('crypto');
+const prisma = require('../config/database');
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 router.use(authenticateToken);
 

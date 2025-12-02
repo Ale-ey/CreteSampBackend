@@ -1,10 +1,9 @@
 const express = require('express');
-const { PrismaClient } = require('@prisma/client');
 const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
 const Joi = require('joi');
+const prisma = require('../config/database');
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // All booking routes require authentication
 router.use(authenticateToken);

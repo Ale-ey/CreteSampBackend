@@ -1,12 +1,11 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { PrismaClient } = require('@prisma/client');
 const { generateTokens, verifyToken } = require('../utils/jwt.util');
 const { authenticateToken } = require('../middleware/auth.middleware');
 const Joi = require('joi');
+const prisma = require('../config/database');
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Validation schemas
 const loginSchema = Joi.object({

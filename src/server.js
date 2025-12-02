@@ -60,6 +60,31 @@ app.get('/health', (req, res) => {
   });
 });
 
+// API root endpoint
+app.get(API_PREFIX, (req, res) => {
+  res.json({
+    message: 'Digital Provprotokoll Mobile API',
+    version: '1.0.0',
+    endpoints: {
+      auth: `${API_PREFIX}/auth`,
+      bookings: `${API_PREFIX}/bookings`,
+      protocols: `${API_PREFIX}/protocols`,
+      customers: `${API_PREFIX}/customers`,
+      users: `${API_PREFIX}/users`,
+      notifications: `${API_PREFIX}/notifications`,
+      cylinders: `${API_PREFIX}/cylinders`,
+      events: `${API_PREFIX}/events`,
+      admin: `${API_PREFIX}/admin`,
+      protocolSubmission: `${API_PREFIX}/protocol-submission`,
+      emails: `${API_PREFIX}/emails`,
+      products: `${API_PREFIX}/products`,
+      recipients: `${API_PREFIX}/recipients`,
+      orders: `${API_PREFIX}/orders`,
+    },
+    health: '/health'
+  });
+});
+
 // API Routes
 app.use(`${API_PREFIX}/auth`, authRoutes);
 app.use(`${API_PREFIX}/bookings`, bookingRoutes);

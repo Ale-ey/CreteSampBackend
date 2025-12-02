@@ -1,0 +1,444 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "windows"]
+}
+
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Arbetsplats {
+  id                 String   @id
+  arbetsplatsNumber  String   @unique
+  arbetsplatsAddress String
+  kundId             String
+  littroNumbers      String[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime
+  Customer           Customer @relation(fields: [kundId], references: [id])
+
+  @@index([kundId])
+}
+
+model Booking {
+  id                 String        @id @default(uuid())
+  testerId           String?
+  orderNumber        String
+  arbetsplatsAddress String
+  kundName           String
+  startTime          DateTime
+  endTime            DateTime
+  provningType       String
+  testingType        Json[]
+  status             BookingStatus @default(PENDING)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  arbetsplatsNumber  String
+  kundNummer         String?
+  littroNumber       String?
+  provtagningsdatum  DateTime      @default(now())
+  frysKub            Json?
+  tryckKub           Json?
+  extraInfo          String?
+  kontaktInfo        String?
+  urvaskningsprov    Boolean       @default(false)
+  movedFromConfirmed Boolean       @default(false)
+  isLocked           Boolean       @default(false)
+  User               User?         @relation(fields: [testerId], references: [id])
+
+  @@index([orderNumber])
+  @@index([testerId])
+}
+
+model Customer {
+  id                 String          @id
+  kundNummer         String          @unique
+  kundName           String
+  arbetsplatsNumbers String[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime
+  Arbetsplats        Arbetsplats[]
+  CustomerEvent      CustomerEvent[]
+  ProvProtokoll      ProvProtokoll[]
+}
+
+model CustomerEvent {
+  id                String   @id
+  kundId            String
+  arbetsplatsNumber String
+  orderNumber       String
+  littroNumber      String
+  fabrik            String
+  bilNummer         String
+  eventDate         DateTime
+  comment           String
+  status            String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime
+  userId            String
+  createdBy         String
+  eventType         String   @default("nyHandelse")
+  orsak             String?
+  Customer          Customer @relation(fields: [kundId], references: [id])
+  User              User     @relation(fields: [userId], references: [id])
+
+  @@index([eventDate])
+  @@index([kundId])
+  @@index([userId])
+}
+
+// Update your ArbetsplatsCustomer model in schema.prisma
+model ArbetsplatsCustomer {
+  id                 String   @id @default(uuid())
+  arbetsplatsNumber  String   @unique
+  kundName           String
+  arbetsplatsAddress String
+  kundNummer         String?
+  littranummer       String[] @default([])
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([arbetsplatsNumber])
+  @@index([kundNummer])
+  @@index([littranummer])
+}
+
+model EmailAddress {
+  id          String   @id
+  email       String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+}
+
+model LogisticsInfo {
+  id          String   @id
+  date        DateTime @unique
+  information String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  userId      String
+  createdBy   String
+  User        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model ProductName {
+  id          String   @id
+  productName String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+}
+
+model ProvProtokoll {
+  id                        String          @id @default(uuid())
+  orderNumber               String
+  littroNumber              String
+  kundNummer                String
+  arbetsplatsNumber         String
+  kundName                  String
+  arbetsplatsAddress        String
+  produktName               String
+  vct                       String
+  dMax                      String
+  lufthalt                  String
+  cementType                String
+  signatureUrl              String
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime
+  recipientEmails           String[]
+  testingType               Json[]
+  createdBy                 String
+  userId                    String
+  lassData                  Json[]
+  pdfUrl                    String?
+  extraInfo                 String?
+  tilsatsmedel              Json?
+  provtagningsdatum         DateTime        @default(now())
+  fortlopandeBetongprovning Boolean         @default(false)
+  leverandeFabrik           String?
+  uploadedImages            String[]
+  imageFiles                String[]
+  provningType              String?
+  internalPdfUrl            String?
+  endTime                   String?
+  startTime                 String?
+  ankomstdatum              DateTime?
+  labbOrdernummer           String?
+  labbSignatur              String?
+  labbStatus                LabbStatus      @default(PENDING)
+  provdatum                 DateTime?
+  antalProvkropparF         String?
+  antalProvkropparN         String?
+  antalProvkropparTR        String?
+  labbetsFakturanummer      String?
+  bookingId                 String?
+  status                    ProtocolStatus?
+  labbNotering              String?  
+  provdatumMultiple         String?
+  deleted                   Boolean         @default(false)
+  User                      User            @relation(fields: [userId], references: [id])
+  Customer                  Customer[]
+
+
+  @@index([littroNumber])
+  @@index([orderNumber])
+}
+
+model Recipient {
+  id         String   @id
+  name       String
+  phone      String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime
+  profession String
+}
+
+model Signature {
+  id            String   @id
+  signatureData String
+  createdBy     String
+  userId        String   @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime
+  User          User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model User {
+  id               String          @id @default(uuid())
+  email            String          @unique
+  name             String
+  password         String
+  user_role        Role            @default(TESTER)
+  isVerified       Boolean         @default(false)
+  isOnline         Boolean         @default(false)
+  lastSeen         DateTime        @default(now())
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  image            String?
+  phone            String?
+  kundNummer       String?
+  information      String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  Booking          Booking[]
+  CustomerEvent    CustomerEvent[]
+  LogisticsInfo    LogisticsInfo[]
+  ProvProtokoll    ProvProtokoll[]
+  Signature        Signature?
+  Cylinder         Cylinder[]
+  Notification     Notification[]
+
+  messages          Message[]
+  messageReactions  MessageReaction[]
+  typingIndicators  TypingIndicator[]
+  Provningsresultat Provningsresultat[]
+}
+
+model Cylinder {
+  id             String   @id @default(uuid())
+  kundName       String
+  littroNumber   String
+  cylinderDatum  DateTime
+  uploadedImages String[]
+  imageFiles     String[]
+  userId         String
+  createdBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  User           User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([littroNumber])
+  @@index([cylinderDatum])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  title     String
+  message   String
+  type      NotificationType @default(INFO)
+  isRead    Boolean          @default(false)
+  userId    String? // Optional - for user-specific notifications
+  metadata  Json? // Store additional data like protocol ID, etc.
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  User      User?            @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model PendingCustomer {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  kundNummer      String
+  activationToken String   @unique
+  tokenExpiry     DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([activationToken])
+  @@index([email])
+}
+
+model GroupChat {
+  id          String    @id @default(uuid())
+  name        String    @default("General Chat")
+  description String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  messages    Message[]
+
+  @@index([createdAt])
+}
+
+model Message {
+  id          String      @id @default(uuid())
+  content     String
+  userId      String
+  chatId      String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  isEdited    Boolean     @default(false)
+  isDeleted   Boolean     @default(false)
+  editedAt    DateTime?
+  replyToId   String?
+  messageType MessageType @default(TEXT)
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat        GroupChat           @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  replyTo     Message?            @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies     Message[]           @relation("MessageReplies")
+  reactions   MessageReaction[]
+  attachments MessageAttachment[]
+
+  @@index([chatId, createdAt])
+  @@index([userId])
+  @@index([replyToId])
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid())
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+}
+
+model MessageAttachment {
+  id        String   @id @default(uuid())
+  messageId String
+  fileName  String
+  fileUrl   String
+  fileType  String
+  fileSize  Int
+  mimeType  String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model TypingIndicator {
+  id        String   @id @default(uuid())
+  chatId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, userId])
+  @@index([chatId])
+}
+
+model Provningsresultat {
+  id                String    @id @default(uuid())
+  kundName          String
+  arbetsplatsNumber String
+  kundNummer        String?
+  littroNumber      String
+  contactPerson     String
+  email             String? // New field
+  phone             String?
+  files             String[] // Array of file URLs
+  fileNames         String[] // Array of original file names
+  fileSizes         Int[] // Array of file sizes
+  createdBy         String
+  userId            String
+  datumFran         DateTime? // New field
+  datumTill         DateTime? // New field
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  User              User      @relation(fields: [userId], references: [id])
+
+  @@index([arbetsplatsNumber])
+  @@index([kundNummer])
+  @@index([littroNumber])
+  @@index([userId])
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  WAITING
+  DELETED
+}
+
+enum LabbStatus {
+  PENDING
+  COMPLETED
+}
+
+enum ProtocolStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  TESTER
+  LAB_WORKER
+  CUSTOMER
+  CYLINDER
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+model BugReport {
+  id          String   @id @default(uuid())
+  message     String
+  userId      String?
+  userName    String?
+  userEmail   String?
+  status      String   @default("pending") // pending, reviewed, resolved
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
