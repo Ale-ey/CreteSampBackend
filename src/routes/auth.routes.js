@@ -7,6 +7,20 @@ const prisma = require('../config/database');
 
 const router = express.Router();
 
+// Base auth route - API information
+router.get('/', (req, res) => {
+  res.json({
+    message: 'Authentication API',
+    endpoints: {
+      login: 'POST /api/v1/auth/login',
+      register: 'POST /api/v1/auth/register',
+      refresh: 'POST /api/v1/auth/refresh',
+      logout: 'POST /api/v1/auth/logout',
+      me: 'GET /api/v1/auth/me'
+    }
+  });
+});
+
 // Validation schemas
 const loginSchema = Joi.object({
   email: Joi.string().email().required(),

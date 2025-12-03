@@ -6,9 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "jest",
-    "postinstall": "prisma generate",
-    "build": "prisma generate"
+    "test": "jest"
   },
   "keywords": [
     "mobile",
@@ -32,8 +30,7 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
-    "pg": "^8.16.3",
-    "prisma": "^7.0.1"
+    "pg": "^8.16.3"
   },
   "devDependencies": {
     "jest": "^29.7.0",
