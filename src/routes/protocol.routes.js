@@ -197,6 +197,20 @@ router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), as
       createdBy: req.user.name
     };
 
+    // Handle lassData conversion from object format to array format
+    // Mobile app sends: { lass1: {...}, lass2: {...} }
+    // Schema expects: [{...}, {...}] (array)
+    if (protocolData.lassData && typeof protocolData.lassData === 'object' && !Array.isArray(protocolData.lassData)) {
+      const lassArray = [];
+      // Convert object properties (lass1, lass2, etc.) to array elements
+      Object.keys(protocolData.lassData).forEach(key => {
+        if (key.startsWith('lass') && protocolData.lassData[key]) {
+          lassArray.push(protocolData.lassData[key]);
+        }
+      });
+      protocolData.lassData = lassArray;
+    }
+
     const protocol = await prisma.provProtokoll.create({
       data: protocolData,
       include: {
@@ -238,6 +252,29 @@ router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), 
     // Remove restricted fields from update data
     const updateData = { ...req.body };
     restrictedFields.forEach(field => delete updateData[field]);
+
+    // Handle lassData conversion from object format to array format
+    // Mobile app sends: { lass1: {...}, lass2: {...} }
+    // Schema expects: [{...}, {...}] (array)
+    if (updateData.lassData && typeof updateData.lassData === 'object' && !Array.isArray(updateData.lassData)) {
+      const lassArray = [];
+      // Convert object properties (lass1, lass2, etc.) to array elements
+      Object.keys(updateData.lassData).forEach(key => {
+        if (key.startsWith('lass') && updateData.lassData[key]) {
+          lassArray.push(updateData.lassData[key]);
+        }
+      });
+      // Use 'set' operation for JSON array fields in Prisma
+      updateData.lassData = { set: lassArray };
+    } else if (Array.isArray(updateData.lassData)) {
+      // If already an array, wrap with 'set' for Prisma update
+      updateData.lassData = { set: updateData.lassData };
+    }
+
+    // Handle testingType JSON array field - wrap with 'set' for Prisma update
+    if (updateData.testingType && Array.isArray(updateData.testingType)) {
+      updateData.testingType = { set: updateData.testingType };
+    }
 
     // Explicitly set updatedAt to current time
     updateData.updatedAt = new Date();

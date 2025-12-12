@@ -216,6 +216,11 @@ router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, re
       });
     }
 
+    // Handle testingType JSON array field - wrap with 'set' for Prisma update
+    if (updateData.testingType && Array.isArray(updateData.testingType)) {
+      updateData.testingType = { set: updateData.testingType };
+    }
+
     const booking = await prisma.booking.update({
       where: { id },
       data: updateData,
