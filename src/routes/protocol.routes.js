@@ -211,6 +211,24 @@ router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), as
       protocolData.lassData = lassArray;
     }
 
+    // Validate and convert date fields
+    if (protocolData.provtagningsdatum !== undefined) {
+      if (!protocolData.provtagningsdatum || protocolData.provtagningsdatum === '') {
+        // Remove empty dates - let database use default value
+        delete protocolData.provtagningsdatum;
+      } else {
+        // Validate and convert to Date object
+        const date = new Date(protocolData.provtagningsdatum);
+        if (isNaN(date.getTime())) {
+          return res.status(400).json({
+            error: 'Invalid date format',
+            message: 'provtagningsdatum must be a valid date string (ISO-8601 format recommended)'
+          });
+        }
+        protocolData.provtagningsdatum = date;
+      }
+    }
+
     const protocol = await prisma.provProtokoll.create({
       data: protocolData,
       include: {
@@ -274,6 +292,24 @@ router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), 
     // Handle testingType JSON array field - wrap with 'set' for Prisma update
     if (updateData.testingType && Array.isArray(updateData.testingType)) {
       updateData.testingType = { set: updateData.testingType };
+    }
+
+    // Validate and convert date fields
+    if (updateData.provtagningsdatum !== undefined) {
+      if (!updateData.provtagningsdatum || updateData.provtagningsdatum === '') {
+        // Remove empty dates - let database use default value
+        delete updateData.provtagningsdatum;
+      } else {
+        // Validate and convert to Date object
+        const date = new Date(updateData.provtagningsdatum);
+        if (isNaN(date.getTime())) {
+          return res.status(400).json({
+            error: 'Invalid date format',
+            message: 'provtagningsdatum must be a valid date string (ISO-8601 format recommended)'
+          });
+        }
+        updateData.provtagningsdatum = date;
+      }
     }
 
     // Explicitly set updatedAt to current time
