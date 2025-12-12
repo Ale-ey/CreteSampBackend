@@ -231,7 +231,16 @@ router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), as
 router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), async (req, res) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
+
+    // List of fields that should NOT be updated via this endpoint
+    const restrictedFields = ['id', 'userId', 'createdAt', 'createdBy'];
+
+    // Remove restricted fields from update data
+    const updateData = { ...req.body };
+    restrictedFields.forEach(field => delete updateData[field]);
+
+    // Explicitly set updatedAt to current time
+    updateData.updatedAt = new Date();
 
     const existingProtocol = await prisma.provProtokoll.findUnique({
       where: { id }
@@ -265,9 +274,17 @@ router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER', 'LAB_WORKER'), 
     });
   } catch (error) {
     console.error('Update protocol error:', error);
+    console.error('Error details:', error.message);
+    console.error('Error stack:', error.stack);
+
+    // Return more detailed error in development
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while updating protocol'
+      message: 'An error occurred while updating protocol',
+      ...(process.env.NODE_ENV === 'development' && {
+        details: error.message,
+        stack: error.stack
+      })
     });
   }
 });
