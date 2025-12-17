@@ -45,11 +45,15 @@ const corsOptions = {
       "ionic://localhost",
       "http://localhost",
       "https://localhost",
+      "https://heidelberg-materials.composerforce.com",
     ];
 
     const allAllowedOrigins = [...allowedOrigins, ...mobileOrigins];
 
-    if (allAllowedOrigins.indexOf(origin) !== -1 || origin.startsWith("http://localhost")) {
+    if (
+      allAllowedOrigins.indexOf(origin) !== -1 ||
+      origin.startsWith("http://localhost")
+    ) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS"));
