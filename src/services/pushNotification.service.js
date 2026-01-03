@@ -3,13 +3,15 @@ const path = require('path');
 
 // Initialize Firebase Admin
 let serviceAccount;
+let firebaseInitialized = false;
 
 // Try to load from environment variable first (for production)
 if (process.env.FIREBASE_SERVICE_ACCOUNT) {
   try {
     serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    console.log('✅ Firebase credentials loaded from environment variable');
   } catch (error) {
-    console.error('Failed to parse FIREBASE_SERVICE_ACCOUNT from env:', error);
+    console.error('❌ Failed to parse FIREBASE_SERVICE_ACCOUNT from env:', error);
   }
 }
 
@@ -17,15 +19,25 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT) {
 if (!serviceAccount) {
   try {
     serviceAccount = require(path.join(__dirname, '../../cretesamp-a1440-firebase-adminsdk-fbsvc-6ba6595063.json'));
+    console.log('✅ Firebase credentials loaded from local file');
   } catch (error) {
-    console.error('Failed to load Firebase credentials from file:', error);
-    throw new Error('Firebase credentials not found. Please set FIREBASE_SERVICE_ACCOUNT environment variable.');
+    console.warn('⚠️  Firebase credentials not found. Push notifications will be disabled.');
+    console.warn('⚠️  To enable push notifications, set FIREBASE_SERVICE_ACCOUNT environment variable.');
   }
 }
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-});
+// Only initialize if credentials are available
+if (serviceAccount) {
+  try {
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount),
+    });
+    firebaseInitialized = true;
+    console.log('✅ Firebase Admin initialized successfully');
+  } catch (error) {
+    console.error('❌ Failed to initialize Firebase Admin:', error);
+  }
+}
 
 /**
  * Send push notification to a specific user
@@ -36,6 +48,11 @@ admin.initializeApp({
  * @param {object} data - Additional data payload
  */
 async function sendPushNotification(deviceToken, notification, data = {}) {
+  if (!firebaseInitialized) {
+    console.log('⚠️  Firebase not initialized, skipping push notification');
+    return null;
+  }
+
   if (!deviceToken) {
     console.log('No device token provided, skipping push notification');
     return null;
@@ -96,6 +113,11 @@ async function sendPushNotification(deviceToken, notification, data = {}) {
  * @param {object} data - Additional data payload
  */
 async function sendPushNotificationToMultiple(deviceTokens, notification, data = {}) {
+  if (!firebaseInitialized) {
+    console.log('⚠️  Firebase not initialized, skipping push notifications');
+    return { successCount: 0, failureCount: 0 };
+  }
+
   const validTokens = deviceTokens.filter(token => token && token.length > 0);
 
   if (validTokens.length === 0) {
