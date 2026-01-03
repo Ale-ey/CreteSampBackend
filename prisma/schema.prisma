@@ -225,6 +225,7 @@ model User {
   information      String?
   resetToken       String?
   resetTokenExpiry DateTime?
+  deviceToken      String?         // For push notifications (FCM/APNS)
   Booking          Booking[]
   CustomerEvent    CustomerEvent[]
   LogisticsInfo    LogisticsInfo[]

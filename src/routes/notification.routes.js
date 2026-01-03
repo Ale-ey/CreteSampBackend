@@ -1,6 +1,7 @@
 const express = require('express');
 const { authenticateToken } = require('../middleware/auth.middleware');
 const prisma = require('../config/database');
+const { sendPushNotification } = require('../services/pushNotification.service');
 
 const router = express.Router();
 
@@ -122,6 +123,68 @@ router.patch('/:id/read', async (req, res) => {
     return res.status(500).json({
       error: 'Internal server error',
       message: 'An error occurred while updating notification'
+    });
+  }
+});
+
+/**
+ * POST /api/v1/notifications
+ * Create a new notification and send push notification
+ */
+router.post('/', async (req, res) => {
+  try {
+    const { title, message, type, userId, metadata } = req.body;
+
+    if (!title || !message) {
+      return res.status(400).json({
+        error: 'Validation error',
+        message: 'Title and message are required'
+      });
+    }
+
+    // Create notification in database
+    const notification = await prisma.notification.create({
+      data: {
+        title,
+        message,
+        type: type || 'INFO',
+        userId: userId || null,
+        metadata: metadata || null
+      }
+    });
+
+    // Send push notification if user has deviceToken
+    if (userId) {
+      try {
+        const user = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { deviceToken: true }
+        });
+
+        if (user && user.deviceToken) {
+          await sendPushNotification(
+            user.deviceToken,
+            { title, body: message },
+            metadata || {}
+          );
+          console.log(`Push notification sent to user ${userId}`);
+        }
+      } catch (pushError) {
+        console.error('Failed to send push notification:', pushError);
+        // Continue even if push fails - notification is saved in DB
+      }
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Notification created successfully',
+      data: { notification }
+    });
+  } catch (error) {
+    console.error('Create notification error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while creating notification'
     });
   }
 });

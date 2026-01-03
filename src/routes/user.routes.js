@@ -125,13 +125,14 @@ router.put('/:id', async (req, res) => {
       });
     }
 
-    const { name, phone, information, image } = req.body;
+    const { name, phone, information, image, deviceToken } = req.body;
 
     const updateData = {};
     if (name) updateData.name = name;
     if (phone) updateData.phone = phone;
     if (information) updateData.information = information;
     if (image) updateData.image = image;
+    if (deviceToken !== undefined) updateData.deviceToken = deviceToken;
 
     const user = await prisma.user.update({
       where: { id },
