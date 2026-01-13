@@ -1,28 +1,28 @@
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
-const morgan = require("morgan");
-const rateLimit = require("express-rate-limit");
-require("dotenv").config();
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
+require('dotenv').config();
 
-const authRoutes = require("./routes/auth.routes");
-const bookingRoutes = require("./routes/booking.routes");
-const protocolRoutes = require("./routes/protocol.routes");
-const customerRoutes = require("./routes/customer.routes");
-const userRoutes = require("./routes/user.routes");
-const notificationRoutes = require("./routes/notification.routes");
-const cylinderRoutes = require("./routes/cylinder.routes");
-const eventRoutes = require("./routes/event.routes");
-const adminRoutes = require("./routes/admin.routes");
-const protocolSubmissionRoutes = require("./routes/protocol-submission.routes");
-const emailRoutes = require("./routes/email.routes");
-const productRoutes = require("./routes/product.routes");
-const recipientRoutes = require("./routes/recipient.routes");
-const orderRoutes = require("./routes/order.routes");
+const authRoutes = require('./routes/auth.routes');
+const bookingRoutes = require('./routes/booking.routes');
+const protocolRoutes = require('./routes/protocol.routes');
+const customerRoutes = require('./routes/customer.routes');
+const userRoutes = require('./routes/user.routes');
+const notificationRoutes = require('./routes/notification.routes');
+const cylinderRoutes = require('./routes/cylinder.routes');
+const eventRoutes = require('./routes/event.routes');
+const adminRoutes = require('./routes/admin.routes');
+const protocolSubmissionRoutes = require('./routes/protocol-submission.routes');
+const emailRoutes = require('./routes/email.routes');
+const productRoutes = require('./routes/product.routes');
+const recipientRoutes = require('./routes/recipient.routes');
+const orderRoutes = require('./routes/order.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const API_PREFIX = process.env.API_PREFIX || "/api/v1";
+const API_PREFIX = process.env.API_PREFIX || '/api/v1';
 
 // Security middleware
 app.use(helmet());
@@ -36,27 +36,28 @@ const corsOptions = {
     }
 
     const allowedOrigins = process.env.ALLOWED_ORIGINS
-      ? process.env.ALLOWED_ORIGINS.split(",")
-      : ["http://localhost:3000"];
+      ? process.env.ALLOWED_ORIGINS.split(',')
+      : ['http://localhost:3000'];
 
     // Allow mobile app origins (Capacitor, Ionic, Cordova)
     const mobileOrigins = [
-      "capacitor://localhost",
-      "ionic://localhost",
-      "http://localhost",
-      "https://localhost",
-      "https://heidelberg-materials.composerforce.com",
+      'capacitor://localhost',
+      'ionic://localhost',
+      'http://localhost',
+      'https://localhost',
+      'https://heidelberg-materials.composerforce.com',
+      'https://mobile.hmbetongprover.se',
     ];
 
     const allAllowedOrigins = [...allowedOrigins, ...mobileOrigins];
 
     if (
       allAllowedOrigins.indexOf(origin) !== -1 ||
-      origin.startsWith("http://localhost")
+      origin.startsWith('http://localhost')
     ) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true,
@@ -67,31 +68,31 @@ app.use(cors(corsOptions));
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // Limit each IP to 100 requests per windowMs
-  message: "Too many requests from this IP, please try again later.",
+  message: 'Too many requests from this IP, please try again later.',
 });
 app.use(limiter);
 
 // Body parsing middleware
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Logging middleware
-app.use(morgan("combined"));
+app.use(morgan('combined'));
 
 // Health check endpoint
-app.get("/health", (req, res) => {
+app.get('/health', (req, res) => {
   res.json({
-    status: "ok",
+    status: 'ok',
     timestamp: new Date().toISOString(),
-    service: "Digital Provprotokoll Mobile API",
+    service: 'Digital Provprotokoll Mobile API',
   });
 });
 
 // API root endpoint
 app.get(API_PREFIX, (req, res) => {
   res.json({
-    message: "Digital Provprotokoll Mobile API",
-    version: "1.0.0",
+    message: 'Digital Provprotokoll Mobile API',
+    version: '1.0.0',
     endpoints: {
       auth: `${API_PREFIX}/auth`,
       bookings: `${API_PREFIX}/bookings`,
@@ -108,7 +109,7 @@ app.get(API_PREFIX, (req, res) => {
       recipients: `${API_PREFIX}/recipients`,
       orders: `${API_PREFIX}/orders`,
     },
-    health: "/health",
+    health: '/health',
   });
 });
 
@@ -131,21 +132,21 @@ app.use(`${API_PREFIX}/orders`, orderRoutes);
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({
-    error: "Not Found",
+    error: 'Not Found',
     message: `Route ${req.originalUrl} not found`,
   });
 });
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error("Error:", err);
+  console.error('Error:', err);
 
   const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal Server Error";
+  const message = err.message || 'Internal Server Error';
 
   res.status(statusCode).json({
     error: message,
-    ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
+    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 });
 
@@ -154,7 +155,7 @@ app.listen(PORT, () => {
   console.log(`🚀 Mobile API server running on port ${PORT}`);
   console.log(`📱 API endpoint: http://localhost:${PORT}${API_PREFIX}`);
   console.log(`🏥 Health check: http://localhost:${PORT}/health`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 
 module.exports = app;
