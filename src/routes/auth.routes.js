@@ -31,8 +31,8 @@ const registerSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string().min(6).required(),
   name: Joi.string().required(),
-  phone: Joi.string().optional(),
-  kundNummer: Joi.string().optional()
+  phone: Joi.string().allow('', null).optional(),
+  kundNummer: Joi.string().allow('', null).optional()
 });
 
 /**

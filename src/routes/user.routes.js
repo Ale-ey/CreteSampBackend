@@ -269,4 +269,51 @@ router.get('/:id/bookings', async (req, res) => {
   }
 });
 
+/**
+ * DELETE /api/v1/users/:id
+ * Delete user account (users can only delete their own account)
+ */
+router.delete('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(req.user.user_role);
+
+    // Users can only delete their own account unless admin
+    if (!isAdmin && req.user.id !== id) {
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: 'You can only delete your own account'
+      });
+    }
+
+    // Check if user exists
+    const user = await prisma.user.findUnique({
+      where: { id }
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        error: 'Not found',
+        message: 'User not found'
+      });
+    }
+
+    // Delete the user
+    await prisma.user.delete({
+      where: { id }
+    });
+
+    return res.json({
+      success: true,
+      message: 'Account deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while deleting account'
+    });
+  }
+});
+
 module.exports = router;
