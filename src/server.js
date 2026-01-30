@@ -19,6 +19,7 @@ const emailRoutes = require('./routes/email.routes');
 const productRoutes = require('./routes/product.routes');
 const recipientRoutes = require('./routes/recipient.routes');
 const orderRoutes = require('./routes/order.routes');
+const scheduledTestsRoutes = require('./routes/scheduled-tests.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -108,6 +109,7 @@ app.get(API_PREFIX, (req, res) => {
       products: `${API_PREFIX}/products`,
       recipients: `${API_PREFIX}/recipients`,
       orders: `${API_PREFIX}/orders`,
+      scheduledTests: `${API_PREFIX}/scheduled-tests`,
     },
     health: '/health',
   });
@@ -128,6 +130,7 @@ app.use(`${API_PREFIX}/emails`, emailRoutes);
 app.use(`${API_PREFIX}/products`, productRoutes);
 app.use(`${API_PREFIX}/recipients`, recipientRoutes);
 app.use(`${API_PREFIX}/orders`, orderRoutes);
+app.use(`${API_PREFIX}/scheduled-tests`, scheduledTestsRoutes);
 
 // 404 handler
 app.use((req, res) => {

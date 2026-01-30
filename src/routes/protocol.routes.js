@@ -1,6 +1,8 @@
 const express = require('express');
 const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
 const prisma = require('../config/database');
+const supabase = require('../config/supabase');
+const { sendProtocolEmail } = require('../services/email.service');
 
 const router = express.Router();
 
@@ -385,6 +387,98 @@ router.delete('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
     return res.status(500).json({
       error: 'Internal server error',
       message: 'An error occurred while deleting protocol'
+    });
+  }
+});
+
+/**
+ * POST /api/v1/protocols/resend
+ * Resend protocol PDF to a specified email address
+ */
+router.post('/resend', async (req, res) => {
+  try {
+    const { protocolId, orderNumber, email } = req.body;
+
+    // Validate required fields
+    if (!protocolId || !orderNumber || !email) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation error',
+        message: 'Missing required fields: protocolId, orderNumber, and email are required'
+      });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation error',
+        message: 'Invalid email format'
+      });
+    }
+
+    // Verify protocol exists
+    const protocol = await prisma.provProtokoll.findUnique({
+      where: { id: protocolId },
+    });
+
+    if (!protocol) {
+      return res.status(404).json({
+        success: false,
+        error: 'Not found',
+        message: 'Protocol not found'
+      });
+    }
+
+    // Check if Supabase is configured
+    if (!supabase) {
+      return res.status(500).json({
+        success: false,
+        error: 'Configuration error',
+        message: 'Storage service is not configured'
+      });
+    }
+
+    // Fetch the PDF from Supabase storage
+    const { data: pdfData, error: pdfError } = await supabase.storage
+      .from('protocols')
+      .download(`${orderNumber}.pdf`);
+
+    if (pdfError) {
+      console.error('Error fetching PDF from storage:', pdfError);
+      return res.status(500).json({
+        success: false,
+        error: 'Storage error',
+        message: 'Failed to fetch PDF from storage'
+      });
+    }
+
+    // Convert ArrayBuffer to Buffer
+    const arrayBuffer = await pdfData.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // Send the email with the PDF attachment
+    await sendProtocolEmail(email, buffer, orderNumber);
+
+    return res.json({
+      success: true,
+      message: 'Protocol email sent successfully',
+      data: {
+        protocolId,
+        orderNumber,
+        sentTo: email
+      }
+    });
+  } catch (error) {
+    console.error('Resend protocol error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Internal server error',
+      message: 'Failed to send protocol email',
+      ...(process.env.NODE_ENV === 'development' && {
+        details: error.message
+      })
     });
   }
 });

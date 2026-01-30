@@ -443,3 +443,40 @@ model BugReport {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+model SamplerBooking {
+  id               String    @id @default(uuid())
+  sampler_id       Int
+  sampler_name     String
+  date             String
+  start_time       String
+  end_time         String
+  workplace_number String?
+  customer_name    String?
+  order_number     String?
+  address          String?
+  location         String?
+  sampling_type    String    // 'factory' or 'construction'
+  tests            Json      // Array of test objects with name and quantity
+  comment          String?
+  status           String    @default("active") // 'active' or 'cancelled'
+  cancelled_by     String?
+  cancelled_at     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([date])
+  @@index([sampler_name])
+  @@index([status])
+}
+
+model BookingLog {
+  id          String   @id @default(uuid())
+  booking_id  String
+  action      String   // 'Provtagning skapad', 'Provtagning uppdaterad', 'Provtagning avbokad', 'Provtagning flyttad'
+  description String?
+  user        String
+  created_date DateTime @default(now())
+
+  @@index([booking_id])
+}
