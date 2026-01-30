@@ -9,6 +9,19 @@ const router = express.Router();
 router.use(authenticateToken);
 
 /**
+ * Helper function to transform test array from { name, quantity } to { type, count }
+ * This matches the protocol's TestingTypeOption format
+ */
+const transformTestsToProtocolFormat = (tests) => {
+  if (!tests || !Array.isArray(tests)) return [];
+
+  return tests.map(test => ({
+    type: test.name || test.type || '',
+    count: Number(test.quantity ?? test.count ?? 0)
+  }));
+};
+
+/**
  * Helper function to transform scheduled test to protocol-compatible format
  * This allows the mobile app to directly use the data to pre-fill the protocol creation form
  */
@@ -25,7 +38,7 @@ const transformToProtocolFormat = (test) => ({
   arbetsplatsAddress: test.address || '',
   kundName: test.customer_name || '',
   provningType: test.sampling_type || '',  // 'factory' or 'construction'
-  testingType: test.tests || [],           // Array of test objects
+  testingType: transformTestsToProtocolFormat(test.tests),  // Transformed to { type, count } format
   extraInfo: test.comment || '',
   provtagningsdatum: test.date,            // Date string YYYY-MM-DD
   startTime: test.start_time,

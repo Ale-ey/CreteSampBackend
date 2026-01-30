@@ -56,8 +56,8 @@ The response uses **protocol-compatible field names** so you can directly use th
         "kundName": "Byggföretag AB",
         "provningType": "construction",
         "testingType": [
-          { "name": "Tryckhållfasthet", "quantity": 3 },
-          { "name": "Frostbeständighet", "quantity": 2 }
+          { "type": "Tryckhållfasthet", "count": 3 },
+          { "type": "Frostbeständighet", "count": 2 }
         ],
         "extraInfo": "Kontakta platschef vid ankomst",
         "provtagningsdatum": "2025-01-30",
@@ -162,7 +162,7 @@ Get a specific scheduled test by ID.
 | `arbetsplatsAddress` | `arbetsplatsAddress` | Workplace address |
 | `kundName` | `kundName` | Customer name |
 | `provningType` | `provningType` | Sampling type (factory/construction) |
-| `testingType` | `testingType` | Array of tests with quantities |
+| `testingType` | `testingType` | Array of `{ type, count }` objects |
 | `extraInfo` | `extraInfo` | Comments/notes |
 | `provtagningsdatum` | `provtagningsdatum` | Sampling date |
 | `startTime` | `startTime` | Start time |
@@ -185,11 +185,12 @@ Get a specific scheduled test by ID.
    - `factory` - Factory sampling (fabriksprovtagning)
    - `construction` - Construction site sampling (byggplatsprovtagning)
 
-4. **Tests Array**: Contains objects with test name and quantity:
+4. **Tests Array**: Contains objects with `type` and `count` (matching protocol format):
    ```json
    [
-     { "name": "Tryckhållfasthet", "quantity": 3 },
-     { "name": "Lufthalt", "quantity": 1 }
+     { "type": "Konsistens", "count": 1 },
+     { "type": "Luft", "count": 1 },
+     { "type": "Temperatur", "count": 1 }
    ]
    ```
 
