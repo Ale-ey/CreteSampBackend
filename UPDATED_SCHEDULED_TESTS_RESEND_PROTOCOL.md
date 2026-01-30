@@ -1,6 +1,7 @@
 # Mobile Integration Guide: Scheduled Tests & Resend Protocol
 
 This document covers two new API features for mobile integration:
+
 1. **Scheduled Tests** - Testers can view their upcoming scheduled sampling tests
 2. **Resend Protocol** - Users can resend a protocol PDF to any email address
 
@@ -11,7 +12,9 @@ This document covers two new API features for mobile integration:
 Allows testers to view their scheduled sampling tests created via the admin sampler-planning feature.
 
 ### Authentication
+
 All endpoints require authentication via Bearer token in the Authorization header:
+
 ```
 Authorization: Bearer <jwt_token>
 ```
@@ -19,6 +22,7 @@ Authorization: Bearer <jwt_token>
 ### Endpoints
 
 #### GET `/api/v1/scheduled-tests`
+
 Get all scheduled tests for the logged-in tester.
 
 **Query Parameters (all optional):**
@@ -30,31 +34,42 @@ Get all scheduled tests for the logged-in tester.
 | `status` | string | Filter by status: `active` or `cancelled` |
 
 **Response:**
+
+The response uses **protocol-compatible field names** so you can directly use the data to pre-fill the protocol creation form.
+
 ```json
 {
   "success": true,
   "data": {
     "scheduledTests": [
       {
-        "id": "uuid",
+        // Booking metadata (for reference)
+        "bookingId": "uuid",
         "samplerId": 1,
         "samplerName": "Lars Sundesson",
-        "date": "2025-01-30",
-        "startTime": "07:00",
-        "endTime": "15:00",
-        "workplaceNumber": "APL-001",
-        "customerName": "Byggföretag AB",
+        "bookingStatus": "active",
+
+        // Protocol-compatible fields (use these to pre-fill protocol form)
         "orderNumber": "ORD-12345",
-        "address": "Storgatan 1, Stockholm",
-        "location": "Hammarby",
-        "samplingType": "construction",
-        "tests": [
+        "arbetsplatsNumber": "APL-001",
+        "arbetsplatsAddress": "Storgatan 1, Stockholm",
+        "kundName": "Byggföretag AB",
+        "provningType": "construction",
+        "testingType": [
           { "name": "Tryckhållfasthet", "quantity": 3 },
           { "name": "Frostbeständighet", "quantity": 2 }
         ],
-        "comment": "Kontakta platschef vid ankomst",
-        "status": "active",
-        "createdAt": "2025-01-28T10:00:00.000Z"
+        "extraInfo": "Kontakta platschef vid ankomst",
+        "provtagningsdatum": "2025-01-30",
+        "startTime": "07:00",
+        "endTime": "15:00",
+        "location": "Hammarby",
+
+        // Timestamps
+        "createdAt": "2025-01-28T10:00:00.000Z",
+        "updatedAt": "2025-01-28T10:00:00.000Z",
+        "cancelledBy": null,
+        "cancelledAt": null
       }
     ]
   },
@@ -65,6 +80,7 @@ Get all scheduled tests for the logged-in tester.
 ---
 
 #### GET `/api/v1/scheduled-tests/today`
+
 Get today's scheduled tests for the logged-in tester.
 
 **Response:** Same format as above, filtered to today's date only.
@@ -72,9 +88,11 @@ Get today's scheduled tests for the logged-in tester.
 ---
 
 #### GET `/api/v1/scheduled-tests/week`
+
 Get the next 7 days of scheduled tests, grouped by date.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -82,11 +100,11 @@ Get the next 7 days of scheduled tests, grouped by date.
     "scheduledTests": [...],
     "groupedByDate": {
       "2025-01-30": [
-        { "id": "...", "startTime": "07:00", ... },
-        { "id": "...", "startTime": "13:00", ... }
+        { "bookingId": "...", "orderNumber": "...", "startTime": "07:00", ... },
+        { "bookingId": "...", "orderNumber": "...", "startTime": "13:00", ... }
       ],
       "2025-01-31": [
-        { "id": "...", "startTime": "08:00", ... }
+        { "bookingId": "...", "orderNumber": "...", "startTime": "08:00", ... }
       ]
     }
   },
@@ -97,37 +115,60 @@ Get the next 7 days of scheduled tests, grouped by date.
 ---
 
 #### GET `/api/v1/scheduled-tests/:id`
+
 Get a specific scheduled test by ID.
 
 **Response:**
+
 ```json
 {
   "success": true,
   "data": {
     "scheduledTest": {
-      "id": "uuid",
+      "bookingId": "uuid",
       "samplerId": 1,
       "samplerName": "Lars Sundesson",
-      "date": "2025-01-30",
+      "bookingStatus": "active",
+
+      "orderNumber": "ORD-12345",
+      "arbetsplatsNumber": "APL-001",
+      "arbetsplatsAddress": "Storgatan 1, Stockholm",
+      "kundName": "Byggföretag AB",
+      "provningType": "construction",
+      "testingType": [...],
+      "extraInfo": "...",
+      "provtagningsdatum": "2025-01-30",
       "startTime": "07:00",
       "endTime": "15:00",
-      "workplaceNumber": "APL-001",
-      "customerName": "Byggföretag AB",
-      "orderNumber": "ORD-12345",
-      "address": "Storgatan 1, Stockholm",
       "location": "Hammarby",
-      "samplingType": "construction",
-      "tests": [...],
-      "comment": "...",
-      "status": "active",
+
+      "createdAt": "...",
+      "updatedAt": "...",
       "cancelledBy": null,
-      "cancelledAt": null,
-      "createdAt": "2025-01-28T10:00:00.000Z",
-      "updatedAt": "2025-01-28T10:00:00.000Z"
+      "cancelledAt": null
     }
   }
 }
 ```
+
+---
+
+### Field Mapping: Scheduled Test → Protocol Form
+
+| Scheduled Test Field | Protocol Form Field | Description |
+|---------------------|---------------------|-------------|
+| `orderNumber` | `orderNumber` | Order number |
+| `arbetsplatsNumber` | `arbetsplatsNumber` | Workplace number |
+| `arbetsplatsAddress` | `arbetsplatsAddress` | Workplace address |
+| `kundName` | `kundName` | Customer name |
+| `provningType` | `provningType` | Sampling type (factory/construction) |
+| `testingType` | `testingType` | Array of tests with quantities |
+| `extraInfo` | `extraInfo` | Comments/notes |
+| `provtagningsdatum` | `provtagningsdatum` | Sampling date |
+| `startTime` | `startTime` | Start time |
+| `endTime` | `endTime` | End time |
+
+**Note:** The `bookingId` field can be stored in the protocol's `bookingId` field to link the protocol back to the original scheduled test.
 
 ---
 
@@ -163,6 +204,7 @@ Allows users to resend an existing protocol PDF to a specified email address.
 #### POST `/api/v1/protocols/resend`
 
 **Request Body:**
+
 ```json
 {
   "protocolId": "uuid-of-the-protocol",
@@ -171,13 +213,14 @@ Allows users to resend an existing protocol PDF to a specified email address.
 }
 ```
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `protocolId` | string | Yes | The UUID of the protocol |
-| `orderNumber` | string | Yes | The order number (used to locate the PDF) |
-| `email` | string | Yes | Email address to send the protocol to |
+| Field         | Type   | Required | Description                               |
+| ------------- | ------ | -------- | ----------------------------------------- |
+| `protocolId`  | string | Yes      | The UUID of the protocol                  |
+| `orderNumber` | string | Yes      | The order number (used to locate the PDF) |
+| `email`       | string | Yes      | Email address to send the protocol to     |
 
 **Success Response (200):**
+
 ```json
 {
   "success": true,
@@ -192,7 +235,8 @@ Allows users to resend an existing protocol PDF to a specified email address.
 
 **Error Responses:**
 
-*Validation Error (400):*
+_Validation Error (400):_
+
 ```json
 {
   "success": false,
@@ -201,7 +245,8 @@ Allows users to resend an existing protocol PDF to a specified email address.
 }
 ```
 
-*Invalid Email (400):*
+_Invalid Email (400):_
+
 ```json
 {
   "success": false,
@@ -210,7 +255,8 @@ Allows users to resend an existing protocol PDF to a specified email address.
 }
 ```
 
-*Protocol Not Found (404):*
+_Protocol Not Found (404):_
+
 ```json
 {
   "success": false,
@@ -219,7 +265,8 @@ Allows users to resend an existing protocol PDF to a specified email address.
 }
 ```
 
-*PDF Not Found (500):*
+_PDF Not Found (500):_
+
 ```json
 {
   "success": false,
@@ -230,19 +277,10 @@ Allows users to resend an existing protocol PDF to a specified email address.
 
 ---
 
-### UI Suggestions for Resend Protocol
-
-1. **Trigger**: Add a "Resend" or "Send to Email" button on the protocol details screen
-2. **Input**: Show a text field for the user to enter the recipient email
-3. **Validation**: Validate email format before submitting
-4. **Feedback**: Show loading state while sending, then success/error message
-5. **Pre-fill**: Optionally pre-fill with previously used email addresses
-
----
-
 ## Error Handling
 
 All endpoints return consistent error format:
+
 ```json
 {
   "success": false,
@@ -252,6 +290,7 @@ All endpoints return consistent error format:
 ```
 
 Common HTTP status codes:
+
 - `200` - Success
 - `400` - Bad request / Validation error
 - `401` - Unauthorized (missing or invalid token)
@@ -261,18 +300,72 @@ Common HTTP status codes:
 
 ---
 
+## Mobile Integration Flow: Scheduled Test → Protocol Creation
+
+### Workflow
+
+1. **Fetch scheduled tests** - Call `/api/v1/scheduled-tests/today` or `/api/v1/scheduled-tests`
+2. **Display list** - Show tests with `kundName`, `provtagningsdatum`, `startTime`
+3. **User taps a test** - Navigate to protocol creation form
+4. **Pre-fill form** - Use the scheduled test data directly (fields are already named correctly)
+5. **User completes form** - Fill in remaining fields (produktName, vct, dMax, etc.)
+6. **Submit protocol** - POST to `/api/v1/protocols` with `bookingId` included
+
+### Pre-filling the Protocol Form
+
+```javascript
+// When user selects a scheduled test
+const handleSelectTest = (scheduledTest) => {
+  // Navigate to protocol form with pre-filled data
+  navigation.navigate('CreateProtocol', {
+    // These fields come directly from the scheduled test
+    initialData: {
+      bookingId: scheduledTest.bookingId,
+      orderNumber: scheduledTest.orderNumber,
+      arbetsplatsNumber: scheduledTest.arbetsplatsNumber,
+      arbetsplatsAddress: scheduledTest.arbetsplatsAddress,
+      kundName: scheduledTest.kundName,
+      provningType: scheduledTest.provningType,
+      testingType: scheduledTest.testingType,
+      extraInfo: scheduledTest.extraInfo,
+      provtagningsdatum: scheduledTest.provtagningsdatum,
+      startTime: scheduledTest.startTime,
+      endTime: scheduledTest.endTime,
+    }
+  });
+};
+```
+
+### Fields NOT included (user must fill these)
+
+The following protocol fields are NOT in the scheduled test and must be entered by the tester:
+
+- `littroNumber` - Littra number
+- `kundNummer` - Customer number
+- `produktName` - Product name
+- `vct` - Water-cement ratio
+- `dMax` - Maximum aggregate size
+- `lufthalt` - Air content
+- `cementType` - Cement type
+- `lassData` - Load/batch data
+- `signatureUrl` - Signature
+- `recipientEmails` - Email recipients
+
+---
+
 ## Example Mobile Implementation (React Native/Fetch)
 
 ### Fetching Today's Scheduled Tests
+
 ```javascript
 const getTodayTests = async (token) => {
   const response = await fetch(
     'https://api.example.com/api/v1/scheduled-tests/today',
     {
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
     }
   );
   const data = await response.json();
@@ -286,6 +379,7 @@ const getTodayTests = async (token) => {
 ```
 
 ### Resending a Protocol
+
 ```javascript
 const resendProtocol = async (token, protocolId, orderNumber, email) => {
   const response = await fetch(
@@ -293,14 +387,14 @@ const resendProtocol = async (token, protocolId, orderNumber, email) => {
     {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         protocolId,
         orderNumber,
-        email
-      })
+        email,
+      }),
     }
   );
   const data = await response.json();
@@ -314,7 +408,3 @@ const resendProtocol = async (token, protocolId, orderNumber, email) => {
 ```
 
 ---
-
-## Questions?
-
-Contact the backend team for any clarifications or issues with these endpoints.

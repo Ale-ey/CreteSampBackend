@@ -9,6 +9,37 @@ const router = express.Router();
 router.use(authenticateToken);
 
 /**
+ * Helper function to transform scheduled test to protocol-compatible format
+ * This allows the mobile app to directly use the data to pre-fill the protocol creation form
+ */
+const transformToProtocolFormat = (test) => ({
+  // Booking metadata (for reference)
+  bookingId: test.id,
+  samplerId: test.sampler_id,
+  samplerName: test.sampler_name,
+  bookingStatus: test.status,
+
+  // Protocol-compatible fields (use these to pre-fill protocol form)
+  orderNumber: test.order_number || '',
+  arbetsplatsNumber: test.workplace_number || '',
+  arbetsplatsAddress: test.address || '',
+  kundName: test.customer_name || '',
+  provningType: test.sampling_type || '',  // 'factory' or 'construction'
+  testingType: test.tests || [],           // Array of test objects
+  extraInfo: test.comment || '',
+  provtagningsdatum: test.date,            // Date string YYYY-MM-DD
+  startTime: test.start_time,
+  endTime: test.end_time,
+  location: test.location || '',
+
+  // Timestamps
+  createdAt: test.createdAt,
+  updatedAt: test.updatedAt,
+  cancelledBy: test.cancelled_by,
+  cancelledAt: test.cancelled_at
+});
+
+/**
  * GET /api/v1/scheduled-tests
  * Get scheduled tests for the logged-in tester
  * Query params:
@@ -63,28 +94,8 @@ router.get('/', async (req, res) => {
       ]
     });
 
-    // Transform the data for mobile consumption
-    const formattedTests = scheduledTests.map(test => ({
-      id: test.id,
-      samplerId: test.sampler_id,
-      samplerName: test.sampler_name,
-      date: test.date,
-      startTime: test.start_time,
-      endTime: test.end_time,
-      workplaceNumber: test.workplace_number,
-      customerName: test.customer_name,
-      orderNumber: test.order_number,
-      address: test.address,
-      location: test.location,
-      samplingType: test.sampling_type,
-      tests: test.tests,
-      comment: test.comment,
-      status: test.status,
-      cancelledBy: test.cancelled_by,
-      cancelledAt: test.cancelled_at,
-      createdAt: test.createdAt,
-      updatedAt: test.updatedAt
-    }));
+    // Transform to protocol-compatible format
+    const formattedTests = scheduledTests.map(transformToProtocolFormat);
 
     return res.json({
       success: true,
@@ -125,25 +136,8 @@ router.get('/today', async (req, res) => {
       orderBy: { start_time: 'asc' }
     });
 
-    // Transform the data for mobile consumption
-    const formattedTests = scheduledTests.map(test => ({
-      id: test.id,
-      samplerId: test.sampler_id,
-      samplerName: test.sampler_name,
-      date: test.date,
-      startTime: test.start_time,
-      endTime: test.end_time,
-      workplaceNumber: test.workplace_number,
-      customerName: test.customer_name,
-      orderNumber: test.order_number,
-      address: test.address,
-      location: test.location,
-      samplingType: test.sampling_type,
-      tests: test.tests,
-      comment: test.comment,
-      status: test.status,
-      createdAt: test.createdAt
-    }));
+    // Transform to protocol-compatible format
+    const formattedTests = scheduledTests.map(transformToProtocolFormat);
 
     return res.json({
       success: true,
@@ -193,32 +187,15 @@ router.get('/week', async (req, res) => {
       ]
     });
 
-    // Transform and group by date
-    const formattedTests = scheduledTests.map(test => ({
-      id: test.id,
-      samplerId: test.sampler_id,
-      samplerName: test.sampler_name,
-      date: test.date,
-      startTime: test.start_time,
-      endTime: test.end_time,
-      workplaceNumber: test.workplace_number,
-      customerName: test.customer_name,
-      orderNumber: test.order_number,
-      address: test.address,
-      location: test.location,
-      samplingType: test.sampling_type,
-      tests: test.tests,
-      comment: test.comment,
-      status: test.status,
-      createdAt: test.createdAt
-    }));
+    // Transform to protocol-compatible format
+    const formattedTests = scheduledTests.map(transformToProtocolFormat);
 
     // Group by date for easier mobile display
     const groupedByDate = formattedTests.reduce((acc, test) => {
-      if (!acc[test.date]) {
-        acc[test.date] = [];
+      if (!acc[test.provtagningsdatum]) {
+        acc[test.provtagningsdatum] = [];
       }
-      acc[test.date].push(test);
+      acc[test.provtagningsdatum].push(test);
       return acc;
     }, {});
 
@@ -268,27 +245,8 @@ router.get('/:id', async (req, res) => {
       });
     }
 
-    const formattedTest = {
-      id: scheduledTest.id,
-      samplerId: scheduledTest.sampler_id,
-      samplerName: scheduledTest.sampler_name,
-      date: scheduledTest.date,
-      startTime: scheduledTest.start_time,
-      endTime: scheduledTest.end_time,
-      workplaceNumber: scheduledTest.workplace_number,
-      customerName: scheduledTest.customer_name,
-      orderNumber: scheduledTest.order_number,
-      address: scheduledTest.address,
-      location: scheduledTest.location,
-      samplingType: scheduledTest.sampling_type,
-      tests: scheduledTest.tests,
-      comment: scheduledTest.comment,
-      status: scheduledTest.status,
-      cancelledBy: scheduledTest.cancelled_by,
-      cancelledAt: scheduledTest.cancelled_at,
-      createdAt: scheduledTest.createdAt,
-      updatedAt: scheduledTest.updatedAt
-    };
+    // Transform to protocol-compatible format
+    const formattedTest = transformToProtocolFormat(scheduledTest);
 
     return res.json({
       success: true,
