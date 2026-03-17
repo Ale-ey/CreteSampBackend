@@ -26,12 +26,19 @@ router.get('/', async (req, res) => {
       startDate,
       endDate,
       deleted,
+      page,
+      pageSize,
     } = req.query;
 
     const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'LAB_WORKER'].includes(
       req.user.user_role
     );
     const isCustomer = req.user.user_role === 'CUSTOMER';
+
+    // Pagination
+    const currentPage = Math.max(0, parseInt(page) || 0);
+    const limit = Math.min(500, Math.max(1, parseInt(pageSize) || 100));
+    const skip = currentPage * limit;
 
     // Build filter
     const where = {};
@@ -56,27 +63,41 @@ router.get('/', async (req, res) => {
     // Filter deleted protocols
     where.deleted = deleted === 'true' ? true : false;
 
-    const protocols = await prisma.provProtokoll.findMany({
-      where,
-      include: {
-        User: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
+    const [protocols, totalCount] = await Promise.all([
+      prisma.provProtokoll.findMany({
+        where,
+        include: {
+          User: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
           },
         },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-      take: 100, // Limit results for mobile performance
-    });
+        orderBy: {
+          createdAt: 'desc',
+        },
+        take: limit,
+        skip,
+      }),
+      prisma.provProtokoll.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
 
     return res.json({
       success: true,
       data: { protocols },
       count: protocols.length,
+      pagination: {
+        currentPage,
+        pageSize: limit,
+        totalCount,
+        totalPages,
+        hasNextPage: currentPage < totalPages - 1,
+        hasPreviousPage: currentPage > 0,
+      },
     });
   } catch (error) {
     console.error('Get protocols error:', error);
