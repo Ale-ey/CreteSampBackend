@@ -1,5 +1,8 @@
 const express = require('express');
-const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
+const {
+  authenticateToken,
+  requireRole,
+} = require('../middleware/auth.middleware');
 const prisma = require('../config/database');
 
 const router = express.Router();
@@ -18,7 +21,7 @@ router.get('/', async (req, res) => {
 
     if (kundNummer) {
       const customer = await prisma.customer.findUnique({
-        where: { kundNummer }
+        where: { kundNummer },
       });
       if (customer) {
         where.kundId = customer.id;
@@ -46,32 +49,32 @@ router.get('/', async (req, res) => {
           select: {
             id: true,
             name: true,
-            email: true
-          }
+            email: true,
+          },
         },
         Customer: {
           select: {
             kundNummer: true,
-            kundName: true
-          }
-        }
+            kundName: true,
+          },
+        },
       },
       orderBy: {
-        eventDate: 'desc'
+        eventDate: 'desc',
       },
-      take: 100
+      take: 100,
     });
 
     return res.json({
       success: true,
       data: { events },
-      count: events.length
+      count: events.length,
     });
   } catch (error) {
     console.error('Get events error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching events'
+      message: 'An error occurred while fetching events',
     });
   }
 });
@@ -91,34 +94,34 @@ router.get('/:id', async (req, res) => {
           select: {
             id: true,
             name: true,
-            email: true
-          }
+            email: true,
+          },
         },
         Customer: {
           select: {
             kundNummer: true,
-            kundName: true
-          }
-        }
-      }
+            kundName: true,
+          },
+        },
+      },
     });
 
     if (!event) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Event not found'
+        message: 'Event not found',
       });
     }
 
     return res.json({
       success: true,
-      data: { event }
+      data: { event },
     });
   } catch (error) {
     console.error('Get event error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching event'
+      message: 'An error occurred while fetching event',
     });
   }
 });
@@ -127,141 +130,150 @@ router.get('/:id', async (req, res) => {
  * POST /api/v1/events
  * Create new customer event
  */
-router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const {
-      kundNummer,
-      arbetsplatsNumber,
-      orderNumber,
-      littroNumber,
-      fabrik,
-      bilNummer,
-      eventDate,
-      comment,
-      status,
-      eventType,
-      orsak
-    } = req.body;
-
-    if (!kundNummer || !arbetsplatsNumber || !orderNumber || !littroNumber) {
-      return res.status(400).json({
-        error: 'Validation error',
-        message: 'kundNummer, arbetsplatsNumber, orderNumber, and littroNumber are required'
-      });
-    }
-
-    // Find customer
-    const customer = await prisma.customer.findUnique({
-      where: { kundNummer }
-    });
-
-    if (!customer) {
-      return res.status(404).json({
-        error: 'Not found',
-        message: 'Customer not found'
-      });
-    }
-
-    const event = await prisma.customerEvent.create({
-      data: {
-        kundId: customer.id,
+router.post(
+  '/',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const {
+        kundNummer,
         arbetsplatsNumber,
         orderNumber,
         littroNumber,
-        fabrik: fabrik || '',
-        bilNummer: bilNummer || '',
-        eventDate: eventDate ? new Date(eventDate) : new Date(),
-        comment: comment || '',
-        status: status || 'pending',
-        eventType: eventType || 'nyHandelse',
-        orsak: orsak || null,
-        userId: req.user.id,
-        createdBy: req.user.name
-      },
-      include: {
-        User: {
-          select: {
-            id: true,
-            name: true,
-            email: true
-          }
-        },
-        Customer: {
-          select: {
-            kundNummer: true,
-            kundName: true
-          }
-        }
-      }
-    });
+        fabrik,
+        bilNummer,
+        eventDate,
+        comment,
+        status,
+        eventType,
+        orsak,
+      } = req.body;
 
-    return res.status(201).json({
-      success: true,
-      message: 'Event created successfully',
-      data: { event }
-    });
-  } catch (error) {
-    console.error('Create event error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'An error occurred while creating event'
-    });
+      if (!kundNummer || !arbetsplatsNumber || !orderNumber || !littroNumber) {
+        return res.status(400).json({
+          error: 'Validation error',
+          message:
+            'kundNummer, arbetsplatsNumber, orderNumber, and littroNumber are required',
+        });
+      }
+
+      // Find customer
+      const customer = await prisma.customer.findUnique({
+        where: { kundNummer },
+      });
+
+      if (!customer) {
+        return res.status(404).json({
+          error: 'Not found',
+          message: 'Customer not found',
+        });
+      }
+
+      const event = await prisma.customerEvent.create({
+        data: {
+          kundId: customer.id,
+          arbetsplatsNumber,
+          orderNumber,
+          littroNumber,
+          fabrik: fabrik || '',
+          bilNummer: bilNummer || '',
+          eventDate: eventDate ? new Date(eventDate) : new Date(),
+          comment: comment || '',
+          status: status || 'pending',
+          eventType: eventType || 'nyHandelse',
+          orsak: orsak || null,
+          userId: req.user.id,
+          createdBy: req.user.name,
+        },
+        include: {
+          User: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          Customer: {
+            select: {
+              kundNummer: true,
+              kundName: true,
+            },
+          },
+        },
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Event created successfully',
+        data: { event },
+      });
+    } catch (error) {
+      console.error('Create event error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'An error occurred while creating event',
+      });
+    }
   }
-});
+);
 
 /**
  * PUT /api/v1/events/:id
  * Update customer event
  */
-router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const { id } = req.params;
-    const updateData = req.body;
+router.put(
+  '/:id',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
 
-    const existingEvent = await prisma.customerEvent.findUnique({
-      where: { id }
-    });
+      const existingEvent = await prisma.customerEvent.findUnique({
+        where: { id },
+      });
 
-    if (!existingEvent) {
-      return res.status(404).json({
-        error: 'Not found',
-        message: 'Event not found'
+      if (!existingEvent) {
+        return res.status(404).json({
+          error: 'Not found',
+          message: 'Event not found',
+        });
+      }
+
+      const event = await prisma.customerEvent.update({
+        where: { id },
+        data: updateData,
+        include: {
+          User: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          Customer: {
+            select: {
+              kundNummer: true,
+              kundName: true,
+            },
+          },
+        },
+      });
+
+      return res.json({
+        success: true,
+        message: 'Event updated successfully',
+        data: { event },
+      });
+    } catch (error) {
+      console.error('Update event error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'An error occurred while updating event',
       });
     }
-
-    const event = await prisma.customerEvent.update({
-      where: { id },
-      data: updateData,
-      include: {
-        User: {
-          select: {
-            id: true,
-            name: true,
-            email: true
-          }
-        },
-        Customer: {
-          select: {
-            kundNummer: true,
-            kundName: true
-          }
-        }
-      }
-    });
-
-    return res.json({
-      success: true,
-      message: 'Event updated successfully',
-      data: { event }
-    });
-  } catch (error) {
-    console.error('Update event error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'An error occurred while updating event'
-    });
   }
-});
+);
 
 /**
  * DELETE /api/v1/events/:id
@@ -272,18 +284,18 @@ router.delete('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
     const { id } = req.params;
 
     await prisma.customerEvent.delete({
-      where: { id }
+      where: { id },
     });
 
     return res.json({
       success: true,
-      message: 'Event deleted successfully'
+      message: 'Event deleted successfully',
     });
   } catch (error) {
     console.error('Delete event error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while deleting event'
+      message: 'An error occurred while deleting event',
     });
   }
 });

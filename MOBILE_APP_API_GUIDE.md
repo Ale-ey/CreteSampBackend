@@ -20,6 +20,7 @@
 ## 🔐 Authentication
 
 ### Register New User
+
 ```http
 POST /auth/register
 Content-Type: application/json
@@ -34,6 +35,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -51,6 +53,7 @@ Content-Type: application/json
 ```
 
 ### Login
+
 ```http
 POST /auth/login
 Content-Type: application/json
@@ -62,6 +65,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -81,15 +85,18 @@ Content-Type: application/json
 ```
 
 **Store both tokens securely:**
+
 - React Native: `@react-native-async-storage/async-storage` or `react-native-keychain`
 - Flutter: `flutter_secure_storage`
 
 ### Use Token in All Requests
+
 ```http
 Authorization: Bearer {accessToken}
 ```
 
 ### Refresh Expired Token
+
 ```http
 POST /auth/refresh
 Content-Type: application/json
@@ -100,6 +107,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -111,12 +119,14 @@ Content-Type: application/json
 ```
 
 ### Get Current User
+
 ```http
 GET /auth/me
 Authorization: Bearer {accessToken}
 ```
 
 ### Logout
+
 ```http
 POST /auth/logout
 Authorization: Bearer {accessToken}
@@ -126,14 +136,14 @@ Authorization: Bearer {accessToken}
 
 ## 👥 User Roles
 
-| Role | Description | Permissions |
-|------|-------------|-------------|
-| `SUPER_ADMIN` | Full system access | All operations |
-| `ADMIN` | Administrative access | Most operations, user management |
-| `TESTER` | Field tester | Create/edit protocols, bookings |
-| `LAB_WORKER` | Laboratory worker | Manage lab data, protocols |
-| `CUSTOMER` | Client access | View own protocols only |
-| `CYLINDER` | Cylinder management | Manage cylinder records |
+| Role          | Description           | Permissions                      |
+| ------------- | --------------------- | -------------------------------- |
+| `SUPER_ADMIN` | Full system access    | All operations                   |
+| `ADMIN`       | Administrative access | Most operations, user management |
+| `TESTER`      | Field tester          | Create/edit protocols, bookings  |
+| `LAB_WORKER`  | Laboratory worker     | Manage lab data, protocols       |
+| `CUSTOMER`    | Client access         | View own protocols only          |
+| `CYLINDER`    | Cylinder management   | Manage cylinder records          |
 
 ---
 
@@ -146,9 +156,11 @@ This is the **main feature** - creating a protocol (test report).
 ```javascript
 // Get all required dropdowns/lists for the form
 const [products, emails, recipients] = await Promise.all([
-  fetch('/api/v1/products', { headers: { Authorization: `Bearer ${token}` }}),
-  fetch('/api/v1/emails', { headers: { Authorization: `Bearer ${token}` }}),
-  fetch('/api/v1/recipients', { headers: { Authorization: `Bearer ${token}` }})
+  fetch('/api/v1/products', { headers: { Authorization: `Bearer ${token}` } }),
+  fetch('/api/v1/emails', { headers: { Authorization: `Bearer ${token}` } }),
+  fetch('/api/v1/recipients', {
+    headers: { Authorization: `Bearer ${token}` },
+  }),
 ]);
 ```
 
@@ -162,6 +174,7 @@ Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -176,6 +189,7 @@ Authorization: Bearer {accessToken}
 ```
 
 **Or get by arbetsplats directly:**
+
 ```http
 GET /customers/arbetsplats/ARB001
 Authorization: Bearer {accessToken}
@@ -189,10 +203,11 @@ Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
-  "exists": false,  // true if already exists
+  "exists": false, // true if already exists
   "isDraft": false
 }
 ```
@@ -256,6 +271,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -276,21 +292,23 @@ Content-Type: application/json
 
 ### Bookings
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/bookings` | GET | List all bookings |
-| `/bookings` | POST | Create new booking |
-| `/bookings/:id` | GET | Get booking details |
-| `/bookings/:id` | PUT | Update booking |
-| `/bookings/:id` | DELETE | Delete booking |
-| `/bookings/:id/status` | PATCH | Update status only |
+| Endpoint               | Method | Description         |
+| ---------------------- | ------ | ------------------- |
+| `/bookings`            | GET    | List all bookings   |
+| `/bookings`            | POST   | Create new booking  |
+| `/bookings/:id`        | GET    | Get booking details |
+| `/bookings/:id`        | PUT    | Update booking      |
+| `/bookings/:id`        | DELETE | Delete booking      |
+| `/bookings/:id/status` | PATCH  | Update status only  |
 
 **Query params for GET:**
+
 - `status`: PENDING, CONFIRMED, COMPLETED, CANCELLED, WAITING
 - `date`: ISO date (YYYY-MM-DD)
 - `testerId`: User ID
 
 **Example - Get Today's Bookings:**
+
 ```http
 GET /bookings?date=2025-12-01&status=CONFIRMED
 Authorization: Bearer {accessToken}
@@ -300,16 +318,17 @@ Authorization: Bearer {accessToken}
 
 ### Protocols
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/protocols` | GET | List protocols |
-| `/protocols/:id` | GET | Get protocol details |
-| `/protocols/search/:query` | GET | Search protocols |
-| `/protocols` | POST | Create protocol |
-| `/protocols/:id` | PUT | Update protocol |
-| `/protocols/:id` | DELETE | Delete (soft delete) |
+| Endpoint                   | Method | Description          |
+| -------------------------- | ------ | -------------------- |
+| `/protocols`               | GET    | List protocols       |
+| `/protocols/:id`           | GET    | Get protocol details |
+| `/protocols/search/:query` | GET    | Search protocols     |
+| `/protocols`               | POST   | Create protocol      |
+| `/protocols/:id`           | PUT    | Update protocol      |
+| `/protocols/:id`           | DELETE | Delete (soft delete) |
 
 **Query params for GET:**
+
 - `orderNumber`, `littroNumber`, `kundNummer`, `arbetsplatsNumber`
 - `startDate`, `endDate` (ISO dates)
 - `deleted`: true/false
@@ -318,57 +337,61 @@ Authorization: Bearer {accessToken}
 
 ### Customers
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/customers` | GET | List customers (paginated) |
-| `/customers/search` | GET | Search customer |
-| `/customers/arbetsplats/:number` | GET | Get by arbetsplats |
-| `/customers/arbetsplats/:number` | POST | Create/update customer |
-| `/customers/:kundNummer` | GET | Get customer |
-| `/customers/:kundNummer/protocols` | GET | Get customer protocols |
-| `/customers/:kundNummer/events` | GET | Get customer events |
+| Endpoint                           | Method | Description                |
+| ---------------------------------- | ------ | -------------------------- |
+| `/customers`                       | GET    | List customers (paginated) |
+| `/customers/search`                | GET    | Search customer            |
+| `/customers/arbetsplats/:number`   | GET    | Get by arbetsplats         |
+| `/customers/arbetsplats/:number`   | POST   | Create/update customer     |
+| `/customers/:kundNummer`           | GET    | Get customer               |
+| `/customers/:kundNummer/protocols` | GET    | Get customer protocols     |
+| `/customers/:kundNummer/events`    | GET    | Get customer events        |
 
 ---
 
 ### Master Data Management
 
 #### Products
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/products` | GET | List all products |
-| `/products` | POST | Add product |
-| `/products/:id` | PUT | Update product |
-| `/products/:id` | DELETE | Delete product |
+
+| Endpoint        | Method | Description       |
+| --------------- | ------ | ----------------- |
+| `/products`     | GET    | List all products |
+| `/products`     | POST   | Add product       |
+| `/products/:id` | PUT    | Update product    |
+| `/products/:id` | DELETE | Delete product    |
 
 #### Email Addresses
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/emails` | GET | List all emails |
-| `/emails` | POST | Add email |
-| `/emails/:id` | PUT | Update email |
-| `/emails/:id` | DELETE | Delete email |
+
+| Endpoint      | Method | Description     |
+| ------------- | ------ | --------------- |
+| `/emails`     | GET    | List all emails |
+| `/emails`     | POST   | Add email       |
+| `/emails/:id` | PUT    | Update email    |
+| `/emails/:id` | DELETE | Delete email    |
 
 #### Recipients (SMS)
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/recipients` | GET | List all recipients |
-| `/recipients` | POST | Add recipient |
-| `/recipients/:id` | PATCH | Update recipient |
-| `/recipients/:id` | DELETE | Delete recipient |
+
+| Endpoint          | Method | Description         |
+| ----------------- | ------ | ------------------- |
+| `/recipients`     | GET    | List all recipients |
+| `/recipients`     | POST   | Add recipient       |
+| `/recipients/:id` | PATCH  | Update recipient    |
+| `/recipients/:id` | DELETE | Delete recipient    |
 
 ---
 
 ### Notifications
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/notifications` | GET | List notifications |
-| `/notifications/unread-count` | GET | Get unread count |
-| `/notifications/:id/read` | PATCH | Mark as read |
-| `/notifications/mark-all-read` | POST | Mark all as read |
-| `/notifications/:id` | DELETE | Delete notification |
+| Endpoint                       | Method | Description         |
+| ------------------------------ | ------ | ------------------- |
+| `/notifications`               | GET    | List notifications  |
+| `/notifications/unread-count`  | GET    | Get unread count    |
+| `/notifications/:id/read`      | PATCH  | Mark as read        |
+| `/notifications/mark-all-read` | POST   | Mark all as read    |
+| `/notifications/:id`           | DELETE | Delete notification |
 
 **Query params for GET:**
+
 - `isRead`: true/false
 - `type`: INFO, SUCCESS, WARNING, ERROR
 - `limit`: number (default: 50)
@@ -377,49 +400,49 @@ Authorization: Bearer {accessToken}
 
 ### Admin Dashboard
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/admin/stats/basic` | GET | Basic statistics |
-| `/admin/stats` | GET | Comprehensive stats |
-| `/admin/workers` | GET | List all staff |
-| `/admin/customer-management` | GET | Pending approvals |
-| `/admin/customer-management/:id/verify` | POST | Verify customer |
-| `/admin/customer-management/:id/reject` | DELETE | Reject customer |
+| Endpoint                                | Method | Description         |
+| --------------------------------------- | ------ | ------------------- |
+| `/admin/stats/basic`                    | GET    | Basic statistics    |
+| `/admin/stats`                          | GET    | Comprehensive stats |
+| `/admin/workers`                        | GET    | List all staff      |
+| `/admin/customer-management`            | GET    | Pending approvals   |
+| `/admin/customer-management/:id/verify` | POST   | Verify customer     |
+| `/admin/customer-management/:id/reject` | DELETE | Reject customer     |
 
 ---
 
 ### Users
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/users` | GET | List users (admin) |
-| `/users/:id` | GET | Get user details |
-| `/users/:id` | PUT | Update profile |
-| `/users/:id/password` | PUT | Change password |
-| `/users/:id/bookings` | GET | Get user bookings |
+| Endpoint              | Method | Description        |
+| --------------------- | ------ | ------------------ |
+| `/users`              | GET    | List users (admin) |
+| `/users/:id`          | GET    | Get user details   |
+| `/users/:id`          | PUT    | Update profile     |
+| `/users/:id/password` | PUT    | Change password    |
+| `/users/:id/bookings` | GET    | Get user bookings  |
 
 ---
 
 ### Cylinders
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/cylinders` | GET | List cylinders |
-| `/cylinders/:id` | GET | Get cylinder |
-| `/cylinders` | POST | Create cylinder |
-| `/cylinders/:id` | PUT | Update cylinder |
+| Endpoint         | Method | Description     |
+| ---------------- | ------ | --------------- |
+| `/cylinders`     | GET    | List cylinders  |
+| `/cylinders/:id` | GET    | Get cylinder    |
+| `/cylinders`     | POST   | Create cylinder |
+| `/cylinders/:id` | PUT    | Update cylinder |
 | `/cylinders/:id` | DELETE | Delete cylinder |
 
 ---
 
 ### Events
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/events` | GET | List events |
-| `/events/:id` | GET | Get event |
-| `/events` | POST | Create event |
-| `/events/:id` | PUT | Update event |
+| Endpoint      | Method | Description  |
+| ------------- | ------ | ------------ |
+| `/events`     | GET    | List events  |
+| `/events/:id` | GET    | Get event    |
+| `/events`     | POST   | Create event |
+| `/events/:id` | PUT    | Update event |
 | `/events/:id` | DELETE | Delete event |
 
 ---
@@ -427,6 +450,7 @@ Authorization: Bearer {accessToken}
 ## ❌ Error Handling
 
 All errors return this format:
+
 ```json
 {
   "error": "Error Type",
@@ -436,16 +460,16 @@ All errors return this format:
 
 ### HTTP Status Codes
 
-| Code | Meaning | Action |
-|------|---------|--------|
-| 200 | Success | Continue |
-| 201 | Created | Resource created successfully |
-| 400 | Bad Request | Check request format/validation |
-| 401 | Unauthorized | Refresh token or re-login |
-| 403 | Forbidden | User doesn't have permission |
-| 404 | Not Found | Resource doesn't exist |
-| 409 | Conflict | Resource already exists |
-| 500 | Server Error | Show generic error, retry |
+| Code | Meaning      | Action                          |
+| ---- | ------------ | ------------------------------- |
+| 200  | Success      | Continue                        |
+| 201  | Created      | Resource created successfully   |
+| 400  | Bad Request  | Check request format/validation |
+| 401  | Unauthorized | Refresh token or re-login       |
+| 403  | Forbidden    | User doesn't have permission    |
+| 404  | Not Found    | Resource doesn't exist          |
+| 409  | Conflict     | Resource already exists         |
+| 500  | Server Error | Show generic error, retry       |
 
 ### Handle 401 Automatically
 
@@ -454,9 +478,9 @@ async function apiRequest(endpoint, options = {}) {
   let response = await fetch(baseUrl + endpoint, {
     ...options,
     headers: {
-      'Authorization': `Bearer ${accessToken}`,
-      ...options.headers
-    }
+      Authorization: `Bearer ${accessToken}`,
+      ...options.headers,
+    },
   });
 
   // Auto-refresh on 401
@@ -467,9 +491,9 @@ async function apiRequest(endpoint, options = {}) {
       response = await fetch(baseUrl + endpoint, {
         ...options,
         headers: {
-          'Authorization': `Bearer ${newAccessToken}`,
-          ...options.headers
-        }
+          Authorization: `Bearer ${newAccessToken}`,
+          ...options.headers,
+        },
       });
     } else {
       // Refresh failed, logout user
@@ -499,7 +523,7 @@ class ApiService {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password }),
     });
 
     const data = await response.json();
@@ -518,7 +542,7 @@ class ApiService {
     const query = new URLSearchParams(filters).toString();
 
     const response = await fetch(`${API_URL}/bookings?${query}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     return response.json();
@@ -530,14 +554,14 @@ class ApiService {
     const response = await fetch(`${API_URL}/protocol-submission`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         formData,
         signatureData: signature,
-        imageFiles: images
-      })
+        imageFiles: images,
+      }),
     });
 
     return response.json();
@@ -548,6 +572,7 @@ export default new ApiService();
 ```
 
 **Usage:**
+
 ```javascript
 // Login
 const result = await ApiService.login('user@example.com', 'password123');
@@ -558,7 +583,7 @@ if (result.success) {
 // Get bookings
 const bookings = await ApiService.getBookings({
   status: 'CONFIRMED',
-  date: '2025-12-01'
+  date: '2025-12-01',
 });
 
 // Submit protocol
@@ -643,6 +668,7 @@ class ApiService {
 ```
 
 **Usage:**
+
 ```dart
 final apiService = ApiService();
 

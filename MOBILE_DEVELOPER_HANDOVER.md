@@ -7,9 +7,11 @@ This guide will help you integrate the Digital Provprotokoll mobile API into you
 ## 📚 Documentation Order (Read in This Order)
 
 ### 1. Start Here: Setup
+
 **File**: `SETUP_GUIDE.md`
 
 Read this first to:
+
 - Set up the API on your local machine
 - Configure environment variables
 - Understand the project structure
@@ -20,9 +22,11 @@ Read this first to:
 ---
 
 ### 2. Main Reference: Complete API Documentation
+
 **File**: `MOBILE_API_COMPLETE_REFERENCE.md`
 
 Your daily reference containing:
+
 - All available endpoints
 - Request/response examples
 - Authentication flow (JWT-based)
@@ -34,9 +38,11 @@ Your daily reference containing:
 ---
 
 ### 3. Critical: Form Submission Workflow
+
 **File**: `FORM_SUBMISSION_ENDPOINTS.md`
 
 **Must read** before implementing protocol forms:
+
 - Complete form submission workflow
 - All required endpoints
 - Step-by-step integration guide
@@ -47,9 +53,11 @@ Your daily reference containing:
 ---
 
 ### 4. Quick Reference
+
 **File**: `QUICK_REFERENCE.md`
 
 Bookmark this for:
+
 - Quick endpoint lookup
 - Common curl commands
 - Status codes
@@ -59,9 +67,11 @@ Bookmark this for:
 ---
 
 ### 5. Advanced: Protocol Integration
+
 **File**: `INTEGRATION_GUIDE.md`
 
 Read when implementing protocol submission:
+
 - How PDF generation works
 - API proxy architecture
 - Environment configuration
@@ -73,17 +83,20 @@ Read when implementing protocol submission:
 ## 🚀 Quick Start (5 Minutes)
 
 ### 1. Install Dependencies
+
 ```bash
 cd mobile-api
 npm install
 ```
 
 ### 2. Configure Environment
+
 ```bash
 cp .env.example .env
 ```
 
 Edit `.env`:
+
 ```env
 PORT=3001
 DATABASE_URL="postgresql://..."  # Same as main app
@@ -92,16 +105,19 @@ MAIN_API_URL="http://localhost:3000"  # Your Next.js app
 ```
 
 ### 3. Start the API
+
 ```bash
 npm run dev
 ```
 
 ### 4. Test Health Check
+
 ```bash
 curl http://localhost:3001/health
 ```
 
 Expected response:
+
 ```json
 {
   "status": "ok",
@@ -117,6 +133,7 @@ Expected response:
 ### Authentication Flow
 
 1. **Register User**
+
 ```http
 POST /api/v1/auth/register
 {
@@ -128,6 +145,7 @@ POST /api/v1/auth/register
 ```
 
 2. **Login**
+
 ```http
 POST /api/v1/auth/login
 {
@@ -137,6 +155,7 @@ POST /api/v1/auth/login
 ```
 
 Returns:
+
 ```json
 {
   "success": true,
@@ -149,15 +168,18 @@ Returns:
 ```
 
 3. **Store Tokens Securely**
+
 - React Native: Use `@react-native-async-storage/async-storage` or `react-native-keychain`
 - Flutter: Use `flutter_secure_storage`
 
 4. **Use Token in Requests**
+
 ```
 Authorization: Bearer {accessToken}
 ```
 
 5. **Refresh When Expired**
+
 ```http
 POST /api/v1/auth/refresh
 {
@@ -170,6 +192,7 @@ POST /api/v1/auth/refresh
 ## 🎯 Key Features to Implement
 
 ### 1. User Authentication
+
 - Login/Register screens
 - Token storage
 - Auto-refresh on 401 errors
@@ -180,6 +203,7 @@ POST /api/v1/auth/refresh
 ---
 
 ### 2. Dashboard (Admin/Tester View)
+
 - Basic stats (protocols, staff, online users)
 - Comprehensive stats (overtime, trends)
 - Bookings overview
@@ -189,9 +213,11 @@ POST /api/v1/auth/refresh
 ---
 
 ### 3. Protocol Form (Most Complex)
+
 This is the core feature. Read `FORM_SUBMISSION_ENDPOINTS.md` carefully!
 
 **Workflow**:
+
 1. Load master data (products, emails, recipients)
 2. Search customer by arbetsplats/littro number
 3. Validate order number
@@ -205,6 +231,7 @@ This is the core feature. Read `FORM_SUBMISSION_ENDPOINTS.md` carefully!
 ---
 
 ### 4. Bookings Management
+
 - View bookings (filtered by status, date, user)
 - Create/edit bookings
 - Update booking status
@@ -215,6 +242,7 @@ This is the core feature. Read `FORM_SUBMISSION_ENDPOINTS.md` carefully!
 ---
 
 ### 5. Notifications
+
 - List notifications
 - Unread count badge
 - Mark as read
@@ -227,7 +255,9 @@ This is the core feature. Read `FORM_SUBMISSION_ENDPOINTS.md` carefully!
 ## 🔧 Development Tips
 
 ### Error Handling
+
 All errors follow this format:
+
 ```json
 {
   "error": "Error Type",
@@ -236,22 +266,27 @@ All errors follow this format:
 ```
 
 Handle these status codes:
+
 - `401` - Token expired → Refresh token
 - `403` - Forbidden → Show permission error
 - `404` - Not found → Show not found message
 - `500` - Server error → Show generic error
 
 ### Rate Limiting
+
 - Limit: 100 requests per 15 minutes per IP
 - When exceeded, show: "Too many requests, please try again later"
 
 ### Offline Support
+
 Consider implementing:
+
 - Local caching for frequently accessed data
 - Queue for failed requests
 - Offline indicators
 
 ### Testing
+
 Use Postman or Insomnia with the examples from documentation.
 
 ---
@@ -276,33 +311,37 @@ Mobile API (port 3001)
 
 ## 📊 User Roles & Permissions
 
-| Role | Can Do |
-|------|--------|
-| **SUPER_ADMIN** | Everything |
-| **ADMIN** | Most operations, manage users |
-| **TESTER** | Create/edit protocols, bookings |
-| **LAB_WORKER** | Manage lab data, protocols |
-| **CUSTOMER** | View own protocols only |
-| **CYLINDER** | Manage cylinder records |
+| Role            | Can Do                          |
+| --------------- | ------------------------------- |
+| **SUPER_ADMIN** | Everything                      |
+| **ADMIN**       | Most operations, manage users   |
+| **TESTER**      | Create/edit protocols, bookings |
+| **LAB_WORKER**  | Manage lab data, protocols      |
+| **CUSTOMER**    | View own protocols only         |
+| **CYLINDER**    | Manage cylinder records         |
 
 ---
 
 ## 🐛 Troubleshooting
 
 ### API not starting?
+
 - Check database connection in `.env`
 - Ensure port 3001 is not in use
 - Run `npm install` first
 
 ### 401 Unauthorized?
+
 - Token expired → Use refresh token endpoint
 - Token invalid → User needs to login again
 
 ### Protocol submission fails?
+
 - Ensure main Next.js app is running (port 3000)
 - Check `MAIN_API_URL` in `.env`
 
 ### Can't find endpoint?
+
 - Check `MOBILE_API_COMPLETE_REFERENCE.md` for correct path
 - Ensure correct HTTP method (GET/POST/PUT/DELETE)
 
@@ -323,6 +362,7 @@ Mobile API (port 3001)
 ## 📞 Support
 
 ### Documentation Files
+
 - Full API Reference: `MOBILE_API_COMPLETE_REFERENCE.md`
 - Setup Guide: `SETUP_GUIDE.md`
 - Form Submission: `FORM_SUBMISSION_ENDPOINTS.md`
@@ -330,6 +370,7 @@ Mobile API (port 3001)
 - Integration Guide: `INTEGRATION_GUIDE.md`
 
 ### Questions?
+
 - Check documentation first
 - Review code examples in docs
 - Test endpoints with curl/Postman
@@ -341,12 +382,14 @@ Mobile API (port 3001)
 Use this to track your progress:
 
 ### Setup
+
 - [ ] API running locally
 - [ ] Environment configured
 - [ ] Health check working
 - [ ] Postman/Insomnia collection created
 
 ### Authentication
+
 - [ ] Register endpoint working
 - [ ] Login endpoint working
 - [ ] Token storage implemented
@@ -354,6 +397,7 @@ Use this to track your progress:
 - [ ] Logout working
 
 ### Core Features
+
 - [ ] User profile screen
 - [ ] Dashboard with stats
 - [ ] Bookings list
@@ -362,6 +406,7 @@ Use this to track your progress:
 - [ ] Mark notifications as read
 
 ### Protocol Form (Critical)
+
 - [ ] Load master data (products, emails, recipients)
 - [ ] Customer search working
 - [ ] Order validation working
@@ -372,6 +417,7 @@ Use this to track your progress:
 - [ ] Draft save/load working
 
 ### Testing
+
 - [ ] Tested on iOS
 - [ ] Tested on Android
 - [ ] Tested offline behavior
@@ -383,6 +429,7 @@ Use this to track your progress:
 ## 🎉 You're Ready!
 
 Start with:
+
 1. Read `SETUP_GUIDE.md`
 2. Get the API running
 3. Implement authentication

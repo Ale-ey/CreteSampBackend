@@ -11,18 +11,30 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
     console.log('✅ Firebase credentials loaded from environment variable');
   } catch (error) {
-    console.error('❌ Failed to parse FIREBASE_SERVICE_ACCOUNT from env:', error);
+    console.error(
+      '❌ Failed to parse FIREBASE_SERVICE_ACCOUNT from env:',
+      error
+    );
   }
 }
 
 // Fallback to local file (for development)
 if (!serviceAccount) {
   try {
-    serviceAccount = require(path.join(__dirname, '../../cretesamp-a1440-firebase-adminsdk-fbsvc-6ba6595063.json'));
+    serviceAccount = require(
+      path.join(
+        __dirname,
+        '../../cretesamp-a1440-firebase-adminsdk-fbsvc-6ba6595063.json'
+      )
+    );
     console.log('✅ Firebase credentials loaded from local file');
   } catch (error) {
-    console.warn('⚠️  Firebase credentials not found. Push notifications will be disabled.');
-    console.warn('⚠️  To enable push notifications, set FIREBASE_SERVICE_ACCOUNT environment variable.');
+    console.warn(
+      '⚠️  Firebase credentials not found. Push notifications will be disabled.'
+    );
+    console.warn(
+      '⚠️  To enable push notifications, set FIREBASE_SERVICE_ACCOUNT environment variable.'
+    );
   }
 }
 
@@ -97,8 +109,10 @@ async function sendPushNotification(deviceToken, notification, data = {}) {
     console.error('Error sending push notification:', error);
 
     // If token is invalid, return error so it can be handled
-    if (error.code === 'messaging/invalid-registration-token' ||
-        error.code === 'messaging/registration-token-not-registered') {
+    if (
+      error.code === 'messaging/invalid-registration-token' ||
+      error.code === 'messaging/registration-token-not-registered'
+    ) {
       throw new Error('Invalid device token');
     }
 
@@ -112,13 +126,17 @@ async function sendPushNotification(deviceToken, notification, data = {}) {
  * @param {object} notification - Notification data
  * @param {object} data - Additional data payload
  */
-async function sendPushNotificationToMultiple(deviceTokens, notification, data = {}) {
+async function sendPushNotificationToMultiple(
+  deviceTokens,
+  notification,
+  data = {}
+) {
   if (!firebaseInitialized) {
     console.log('⚠️  Firebase not initialized, skipping push notifications');
     return { successCount: 0, failureCount: 0 };
   }
 
-  const validTokens = deviceTokens.filter(token => token && token.length > 0);
+  const validTokens = deviceTokens.filter((token) => token && token.length > 0);
 
   if (validTokens.length === 0) {
     console.log('No valid device tokens provided, skipping push notifications');
@@ -156,7 +174,9 @@ async function sendPushNotificationToMultiple(deviceTokens, notification, data =
     };
 
     const response = await admin.messaging().sendEachForMulticast(message);
-    console.log(`Successfully sent ${response.successCount} push notifications`);
+    console.log(
+      `Successfully sent ${response.successCount} push notifications`
+    );
     console.log(`Failed to send ${response.failureCount} push notifications`);
 
     return {

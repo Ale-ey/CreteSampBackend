@@ -12,7 +12,7 @@ const authenticateToken = async (req, res, next) => {
     if (!token) {
       return res.status(401).json({
         error: 'Access token required',
-        message: 'Please provide a valid access token'
+        message: 'Please provide a valid access token',
       });
     }
 
@@ -30,21 +30,21 @@ const authenticateToken = async (req, res, next) => {
         isVerified: true,
         phone: true,
         kundNummer: true,
-        image: true
-      }
+        image: true,
+      },
     });
 
     if (!user) {
       return res.status(401).json({
         error: 'Invalid token',
-        message: 'User not found'
+        message: 'User not found',
       });
     }
 
     if (!user.isVerified) {
       return res.status(403).json({
         error: 'Account not verified',
-        message: 'Please verify your account before accessing this resource'
+        message: 'Please verify your account before accessing this resource',
       });
     }
 
@@ -55,21 +55,21 @@ const authenticateToken = async (req, res, next) => {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({
         error: 'Token expired',
-        message: 'Your session has expired. Please login again.'
+        message: 'Your session has expired. Please login again.',
       });
     }
 
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({
         error: 'Invalid token',
-        message: 'The provided token is invalid'
+        message: 'The provided token is invalid',
       });
     }
 
     console.error('Authentication error:', error);
     return res.status(500).json({
       error: 'Authentication failed',
-      message: 'An error occurred during authentication'
+      message: 'An error occurred during authentication',
     });
   }
 };
@@ -82,14 +82,14 @@ const requireRole = (...allowedRoles) => {
     if (!req.user) {
       return res.status(401).json({
         error: 'Unauthorized',
-        message: 'Authentication required'
+        message: 'Authentication required',
       });
     }
 
     if (!allowedRoles.includes(req.user.user_role)) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to access this resource'
+        message: 'You do not have permission to access this resource',
       });
     }
 
@@ -120,8 +120,8 @@ const optionalAuth = async (req, res, next) => {
         isVerified: true,
         phone: true,
         kundNummer: true,
-        image: true
-      }
+        image: true,
+      },
     });
 
     if (user && user.isVerified) {
@@ -138,5 +138,5 @@ const optionalAuth = async (req, res, next) => {
 module.exports = {
   authenticateToken,
   requireRole,
-  optionalAuth
+  optionalAuth,
 };

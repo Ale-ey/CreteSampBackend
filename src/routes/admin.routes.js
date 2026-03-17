@@ -1,10 +1,9 @@
 const express = require('express');
-const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
 const {
-  startOfToday,
-  startOfWeek,
-  endOfWeek,
-} = require('date-fns');
+  authenticateToken,
+  requireRole,
+} = require('../middleware/auth.middleware');
+const { startOfToday, startOfWeek, endOfWeek } = require('date-fns');
 const prisma = require('../config/database');
 
 const router = express.Router();
@@ -126,7 +125,7 @@ router.get('/stats/basic', async (req, res) => {
       prisma.provProtokoll.count({ where: nonDraftFilter }),
       prisma.user.count({ where: { user_role: 'TESTER' } }),
       prisma.provProtokoll.count({
-        where: { status: 'DRAFT', deleted: false }
+        where: { status: 'DRAFT', deleted: false },
       }),
       prisma.user.count({
         where: {
@@ -151,13 +150,13 @@ router.get('/stats/basic', async (req, res) => {
         onlineCount,
         offlineCount,
         totalVerifiedUsers,
-      }
+      },
     });
   } catch (error) {
     console.error('Get basic stats error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching basic stats'
+      message: 'An error occurred while fetching basic stats',
     });
   }
 });
@@ -243,11 +242,16 @@ router.get('/stats', async (req, res) => {
           };
         }
 
-        normalizedCustomerTimeData[normalizedName].regularHours += timeCalc.regularHours;
-        normalizedCustomerTimeData[normalizedName].overtimeHours += timeCalc.overtimeHours;
-        normalizedCustomerTimeData[normalizedName].nightHours += timeCalc.nightHours;
-        normalizedCustomerTimeData[normalizedName].totalHours += timeCalc.totalHours;
-        normalizedCustomerTimeData[normalizedName].billableRegularHours += timeCalc.billableRegularHours;
+        normalizedCustomerTimeData[normalizedName].regularHours +=
+          timeCalc.regularHours;
+        normalizedCustomerTimeData[normalizedName].overtimeHours +=
+          timeCalc.overtimeHours;
+        normalizedCustomerTimeData[normalizedName].nightHours +=
+          timeCalc.nightHours;
+        normalizedCustomerTimeData[normalizedName].totalHours +=
+          timeCalc.totalHours;
+        normalizedCustomerTimeData[normalizedName].billableRegularHours +=
+          timeCalc.billableRegularHours;
         normalizedCustomerTimeData[normalizedName].protocols += 1;
       }
 
@@ -363,8 +367,12 @@ router.get('/stats', async (req, res) => {
         testsOnSiteToday,
         draftCount,
         totalCubes: timeStats.totalCubes,
-        testsOnSite: protocols.filter((p) => p.provningType === 'Byggplatsprovning').length,
-        testsInFactory: protocols.filter((p) => p.provningType === 'Fabriksprovning').length,
+        testsOnSite: protocols.filter(
+          (p) => p.provningType === 'Byggplatsprovning'
+        ).length,
+        testsInFactory: protocols.filter(
+          (p) => p.provningType === 'Fabriksprovning'
+        ).length,
         overtimeStats: {
           regularHours: timeStats.regularMinutes / 60,
           overtimeHours: timeStats.overtimeMinutes / 60,
@@ -401,13 +409,13 @@ router.get('/stats', async (req, res) => {
         testersBookedToday,
         totalBookingsToday,
         pendingBookings,
-      }
+      },
     });
   } catch (error) {
     console.error('Get stats error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching stats'
+      message: 'An error occurred while fetching stats',
     });
   }
 });
@@ -420,7 +428,7 @@ router.get('/workers', async (req, res) => {
   try {
     const workers = await prisma.user.findMany({
       where: {
-        user_role: { in: ['TESTER', 'LAB_WORKER', 'ADMIN', 'SUPER_ADMIN'] }
+        user_role: { in: ['TESTER', 'LAB_WORKER', 'ADMIN', 'SUPER_ADMIN'] },
       },
       select: {
         id: true,
@@ -434,20 +442,20 @@ router.get('/workers', async (req, res) => {
         createdAt: true,
       },
       orderBy: {
-        name: 'asc'
-      }
+        name: 'asc',
+      },
     });
 
     return res.json({
       success: true,
       data: { workers },
-      count: workers.length
+      count: workers.length,
     });
   } catch (error) {
     console.error('Get workers error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching workers'
+      message: 'An error occurred while fetching workers',
     });
   }
 });
@@ -461,7 +469,7 @@ router.get('/customer-management', async (req, res) => {
     const pendingCustomers = await prisma.user.findMany({
       where: {
         user_role: 'CUSTOMER',
-        isVerified: false
+        isVerified: false,
       },
       select: {
         id: true,
@@ -472,20 +480,20 @@ router.get('/customer-management', async (req, res) => {
         createdAt: true,
       },
       orderBy: {
-        createdAt: 'desc'
-      }
+        createdAt: 'desc',
+      },
     });
 
     return res.json({
       success: true,
       data: { pendingCustomers },
-      count: pendingCustomers.length
+      count: pendingCustomers.length,
     });
   } catch (error) {
     console.error('Get pending customers error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching pending customers'
+      message: 'An error occurred while fetching pending customers',
     });
   }
 });
@@ -500,19 +508,19 @@ router.post('/customer-management/:id/verify', async (req, res) => {
 
     const user = await prisma.user.update({
       where: { id },
-      data: { isVerified: true }
+      data: { isVerified: true },
     });
 
     return res.json({
       success: true,
       message: 'Customer verified successfully',
-      data: { user }
+      data: { user },
     });
   } catch (error) {
     console.error('Verify customer error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while verifying customer'
+      message: 'An error occurred while verifying customer',
     });
   }
 });
@@ -526,18 +534,18 @@ router.delete('/customer-management/:id/reject', async (req, res) => {
     const { id } = req.params;
 
     await prisma.user.delete({
-      where: { id }
+      where: { id },
     });
 
     return res.json({
       success: true,
-      message: 'Customer registration rejected'
+      message: 'Customer registration rejected',
     });
   } catch (error) {
     console.error('Reject customer error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while rejecting customer'
+      message: 'An error occurred while rejecting customer',
     });
   }
 });

@@ -3,6 +3,7 @@
 Quick reference card for the most commonly used endpoints.
 
 ## Base URL
+
 ```
 http://localhost:3001/api/v1
 ```
@@ -10,6 +11,7 @@ http://localhost:3001/api/v1
 ## Authentication
 
 ### Login
+
 ```bash
 POST /auth/login
 {
@@ -19,6 +21,7 @@ POST /auth/login
 ```
 
 ### Get Current User
+
 ```bash
 GET /auth/me
 Authorization: Bearer {token}
@@ -27,18 +30,21 @@ Authorization: Bearer {token}
 ## Bookings
 
 ### List Bookings
+
 ```bash
 GET /bookings?status=CONFIRMED&date=2025-12-01
 Authorization: Bearer {token}
 ```
 
 ### Get Booking
+
 ```bash
 GET /bookings/{id}
 Authorization: Bearer {token}
 ```
 
 ### Create Booking
+
 ```bash
 POST /bookings
 Authorization: Bearer {token}
@@ -55,6 +61,7 @@ Authorization: Bearer {token}
 ```
 
 ### Update Status
+
 ```bash
 PATCH /bookings/{id}/status
 Authorization: Bearer {token}
@@ -66,18 +73,21 @@ Authorization: Bearer {token}
 ## Protocols
 
 ### List Protocols
+
 ```bash
 GET /protocols?kundNummer=KUND001
 Authorization: Bearer {token}
 ```
 
 ### Search Protocols
+
 ```bash
 GET /protocols/search/ORD123
 Authorization: Bearer {token}
 ```
 
 ### Get Protocol
+
 ```bash
 GET /protocols/{id}
 Authorization: Bearer {token}
@@ -86,24 +96,28 @@ Authorization: Bearer {token}
 ## Notifications
 
 ### Get Unread Count
+
 ```bash
 GET /notifications/unread-count
 Authorization: Bearer {token}
 ```
 
 ### List Notifications
+
 ```bash
 GET /notifications?isRead=false
 Authorization: Bearer {token}
 ```
 
 ### Mark as Read
+
 ```bash
 PATCH /notifications/{id}/read
 Authorization: Bearer {token}
 ```
 
 ### Mark All as Read
+
 ```bash
 POST /notifications/mark-all-read
 Authorization: Bearer {token}
@@ -112,12 +126,14 @@ Authorization: Bearer {token}
 ## Customers
 
 ### Get Customer
+
 ```bash
 GET /customers/{kundNummer}
 Authorization: Bearer {token}
 ```
 
 ### Get Customer Protocols
+
 ```bash
 GET /customers/{kundNummer}/protocols
 Authorization: Bearer {token}
@@ -126,6 +142,7 @@ Authorization: Bearer {token}
 ## Users
 
 ### Update Profile
+
 ```bash
 PUT /users/{id}
 Authorization: Bearer {token}
@@ -136,6 +153,7 @@ Authorization: Bearer {token}
 ```
 
 ### Change Password
+
 ```bash
 PUT /users/{id}/password
 Authorization: Bearer {token}
@@ -148,6 +166,7 @@ Authorization: Bearer {token}
 ## Response Format
 
 ### Success
+
 ```json
 {
   "success": true,
@@ -157,6 +176,7 @@ Authorization: Bearer {token}
 ```
 
 ### Error
+
 ```json
 {
   "error": "Error Type",
@@ -195,6 +215,7 @@ Authorization: Bearer {token}
 ## Testing with curl
 
 ### Login
+
 ```bash
 curl -X POST http://localhost:3001/api/v1/auth/login \
   -H "Content-Type: application/json" \
@@ -202,12 +223,14 @@ curl -X POST http://localhost:3001/api/v1/auth/login \
 ```
 
 ### Get Bookings
+
 ```bash
 curl http://localhost:3001/api/v1/bookings \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
 ### Create Booking
+
 ```bash
 curl -X POST http://localhost:3001/api/v1/bookings \
   -H "Authorization: Bearer YOUR_TOKEN" \

@@ -5,6 +5,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 ## [1.0.0] - 2025-11-30
 
 ### Added
+
 - Initial release of Mobile API
 - JWT-based authentication system
   - Login endpoint
@@ -46,6 +47,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 ### Features
 
 #### Authentication
+
 - Stateless JWT authentication
 - Separate access and refresh tokens
 - Token expiration handling
@@ -53,6 +55,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - Online status tracking
 
 #### Bookings
+
 - Create, read, update, delete bookings
 - Filter by status, date, and tester
 - Status updates (PENDING, CONFIRMED, COMPLETED, etc.)
@@ -60,6 +63,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - Admin override capabilities
 
 #### Protocols
+
 - Full CRUD operations
 - Search functionality
 - Customer-specific protocol access
@@ -67,18 +71,21 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - Date range filtering
 
 #### Customers
+
 - Customer data access
 - Protocol history
 - Event tracking
 - Permission-based data access
 
 #### Users
+
 - User profile management
 - Password change functionality
 - User booking history
 - Role-based permissions
 
 #### Notifications
+
 - Real-time notification system
 - Unread count tracking
 - Mark as read functionality
@@ -86,18 +93,21 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - User-specific and global notifications
 
 #### Cylinders
+
 - Cylinder record management
 - Image upload support
 - Date-based filtering
 - Search capabilities
 
 #### Events
+
 - Customer event tracking
 - Event type categorization
 - Status management
 - Date range queries
 
 ### Security
+
 - JWT secret configuration
 - Environment variable protection
 - SQL injection prevention via Prisma
@@ -106,6 +116,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - CORS policy enforcement
 
 ### Documentation
+
 - Complete API reference
 - Mobile integration examples (React Native, Flutter)
 - Postman collection guide
@@ -113,6 +124,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - Best practices guide
 
 ### Technical
+
 - Node.js Express framework
 - Prisma ORM integration
 - PostgreSQL database support
@@ -125,6 +137,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 ## Planned Features (Future Versions)
 
 ### [1.1.0] - Planned
+
 - [ ] File upload endpoints for images and documents
 - [ ] Batch operations for protocols
 - [ ] Export functionality (PDF, Excel)
@@ -134,6 +147,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - [ ] Push notification integration
 
 ### [1.2.0] - Planned
+
 - [ ] API versioning strategy
 - [ ] GraphQL endpoint (optional)
 - [ ] Caching layer (Redis)
@@ -142,6 +156,7 @@ All notable changes to the Digital Provprotokoll Mobile API will be documented i
 - [ ] Two-factor authentication (2FA)
 
 ### [2.0.0] - Planned
+
 - [ ] Microservices architecture
 - [ ] Message queue integration
 - [ ] Advanced monitoring and metrics

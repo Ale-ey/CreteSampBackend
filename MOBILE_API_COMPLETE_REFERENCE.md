@@ -1,11 +1,13 @@
 # Complete Mobile API Reference
 
 ## Base URL
+
 ```
 http://localhost:3001/api/v1
 ```
 
 ## Table of Contents
+
 - [Authentication](#authentication)
 - [Admin Dashboard](#admin-dashboard)
 - [Bookings](#bookings)
@@ -22,6 +24,7 @@ http://localhost:3001/api/v1
 ## Authentication
 
 ### Register User (Tester, Customer, Lab Worker, etc.)
+
 ```http
 POST /auth/register
 Content-Type: application/json
@@ -37,6 +40,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -54,6 +58,7 @@ Content-Type: application/json
 ```
 
 ### Login (All User Types)
+
 ```http
 POST /auth/login
 Content-Type: application/json
@@ -65,6 +70,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -84,6 +90,7 @@ Content-Type: application/json
 ```
 
 ### Refresh Token
+
 ```http
 POST /auth/refresh
 Content-Type: application/json
@@ -94,12 +101,14 @@ Content-Type: application/json
 ```
 
 ### Get Current User
+
 ```http
 GET /auth/me
 Authorization: Bearer {accessToken}
 ```
 
 ### Logout
+
 ```http
 POST /auth/logout
 Authorization: Bearer {accessToken}
@@ -110,12 +119,14 @@ Authorization: Bearer {accessToken}
 ## Admin Dashboard
 
 ### Get Basic Statistics
+
 ```http
 GET /admin/stats/basic
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -131,6 +142,7 @@ Authorization: Bearer {accessToken}
 ```
 
 ### Get Comprehensive Statistics
+
 ```http
 GET /admin/stats
 Authorization: Bearer {accessToken}
@@ -139,24 +151,28 @@ Authorization: Bearer {accessToken}
 **Response:** (Detailed dashboard statistics including overtime, tests by user, weekly trends, etc.)
 
 ### Get All Workers/Staff
+
 ```http
 GET /admin/workers
 Authorization: Bearer {accessToken}
 ```
 
 ### Customer Management (Pending Approvals)
+
 ```http
 GET /admin/customer-management
 Authorization: Bearer {accessToken}
 ```
 
 ### Verify Customer Account
+
 ```http
 POST /admin/customer-management/:id/verify
 Authorization: Bearer {accessToken}
 ```
 
 ### Reject Customer Registration
+
 ```http
 DELETE /admin/customer-management/:id/reject
 Authorization: Bearer {accessToken}
@@ -167,23 +183,27 @@ Authorization: Bearer {accessToken}
 ## Bookings
 
 ### Get All Bookings
+
 ```http
 GET /bookings?status=CONFIRMED&date=2025-12-01&testerId=uuid
 Authorization: Bearer {accessToken}
 ```
 
 **Query Parameters:**
+
 - `status`: PENDING | CONFIRMED | COMPLETED | CANCELLED | WAITING | DELETED
 - `date`: ISO date string (YYYY-MM-DD)
 - `testerId`: User ID
 
 ### Get Booking by ID
+
 ```http
 GET /bookings/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Create Booking
+
 ```http
 POST /bookings
 Authorization: Bearer {accessToken}
@@ -204,6 +224,7 @@ Content-Type: application/json
 ```
 
 ### Update Booking
+
 ```http
 PUT /bookings/:id
 Authorization: Bearer {accessToken}
@@ -211,6 +232,7 @@ Content-Type: application/json
 ```
 
 ### Update Booking Status
+
 ```http
 PATCH /bookings/:id/status
 Authorization: Bearer {accessToken}
@@ -222,6 +244,7 @@ Content-Type: application/json
 ```
 
 ### Delete Booking
+
 ```http
 DELETE /bookings/:id
 Authorization: Bearer {accessToken}
@@ -232,12 +255,14 @@ Authorization: Bearer {accessToken}
 ## Protocols
 
 ### Get All Protocols
+
 ```http
 GET /protocols?kundNummer=KUND001&startDate=2025-01-01&endDate=2025-12-31
 Authorization: Bearer {accessToken}
 ```
 
 **Query Parameters:**
+
 - `orderNumber`: string
 - `littroNumber`: string
 - `kundNummer`: string
@@ -247,18 +272,21 @@ Authorization: Bearer {accessToken}
 - `deleted`: boolean
 
 ### Get Protocol by ID
+
 ```http
 GET /protocols/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Search Protocols
+
 ```http
 GET /protocols/search/:query
 Authorization: Bearer {accessToken}
 ```
 
 ### Create Protocol
+
 ```http
 POST /protocols
 Authorization: Bearer {accessToken}
@@ -266,12 +294,14 @@ Content-Type: application/json
 ```
 
 ### Update Protocol
+
 ```http
 PUT /protocols/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Delete Protocol (Soft Delete)
+
 ```http
 DELETE /protocols/:id
 Authorization: Bearer {accessToken}
@@ -282,6 +312,7 @@ Authorization: Bearer {accessToken}
 ## Protocol Submission
 
 ### Submit Protocol with PDF Generation
+
 ```http
 POST /protocol-submission
 Authorization: Bearer {accessToken}
@@ -329,6 +360,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -344,6 +376,7 @@ Content-Type: application/json
 ```
 
 ### Save Protocol as Draft
+
 ```http
 POST /protocol-submission/draft
 Authorization: Bearer {accessToken}
@@ -355,6 +388,7 @@ Content-Type: application/json
 ## Customers
 
 ### Search Customer
+
 ```http
 GET /customers/search?littroNumber=L123
 GET /customers/search?arbetsplatsNumber=ARB001
@@ -364,6 +398,7 @@ Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -378,24 +413,28 @@ Authorization: Bearer {accessToken}
 ```
 
 ### Get All Customers (Paginated)
+
 ```http
 GET /customers?page=1&limit=25
 Authorization: Bearer {accessToken}
 ```
 
 ### Get Customer by kundNummer
+
 ```http
 GET /customers/:kundNummer
 Authorization: Bearer {accessToken}
 ```
 
 ### Get Customer Protocols
+
 ```http
 GET /customers/:kundNummer/protocols
 Authorization: Bearer {accessToken}
 ```
 
 ### Get Customer Events
+
 ```http
 GET /customers/:kundNummer/events
 Authorization: Bearer {accessToken}
@@ -406,18 +445,21 @@ Authorization: Bearer {accessToken}
 ## Users
 
 ### Get All Users (Admin Only)
+
 ```http
 GET /users?role=TESTER&isVerified=true
 Authorization: Bearer {accessToken}
 ```
 
 ### Get User by ID
+
 ```http
 GET /users/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Update User Profile
+
 ```http
 PUT /users/:id
 Authorization: Bearer {accessToken}
@@ -431,6 +473,7 @@ Content-Type: application/json
 ```
 
 ### Change Password
+
 ```http
 PUT /users/:id/password
 Authorization: Bearer {accessToken}
@@ -443,6 +486,7 @@ Content-Type: application/json
 ```
 
 ### Get User Bookings
+
 ```http
 GET /users/:id/bookings
 Authorization: Bearer {accessToken}
@@ -453,23 +497,27 @@ Authorization: Bearer {accessToken}
 ## Notifications
 
 ### Get Notifications
+
 ```http
 GET /notifications?isRead=false&type=INFO&limit=50
 Authorization: Bearer {accessToken}
 ```
 
 **Query Parameters:**
+
 - `isRead`: boolean
 - `type`: INFO | SUCCESS | WARNING | ERROR
 - `limit`: number (default: 50)
 
 ### Get Unread Count
+
 ```http
 GET /notifications/unread-count
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -480,18 +528,21 @@ Authorization: Bearer {accessToken}
 ```
 
 ### Mark Notification as Read
+
 ```http
 PATCH /notifications/:id/read
 Authorization: Bearer {accessToken}
 ```
 
 ### Mark All as Read
+
 ```http
 POST /notifications/mark-all-read
 Authorization: Bearer {accessToken}
 ```
 
 ### Delete Notification
+
 ```http
 DELETE /notifications/:id
 Authorization: Bearer {accessToken}
@@ -502,18 +553,21 @@ Authorization: Bearer {accessToken}
 ## Cylinders
 
 ### Get All Cylinders
+
 ```http
 GET /cylinders?kundName=Customer&littroNumber=L123&startDate=2025-01-01&endDate=2025-12-31
 Authorization: Bearer {accessToken}
 ```
 
 ### Get Cylinder by ID
+
 ```http
 GET /cylinders/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Create Cylinder Record
+
 ```http
 POST /cylinders
 Authorization: Bearer {accessToken}
@@ -529,12 +583,14 @@ Content-Type: application/json
 ```
 
 ### Update Cylinder
+
 ```http
 PUT /cylinders/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Delete Cylinder
+
 ```http
 DELETE /cylinders/:id
 Authorization: Bearer {accessToken}
@@ -545,18 +601,21 @@ Authorization: Bearer {accessToken}
 ## Events
 
 ### Get All Events
+
 ```http
 GET /events?kundNummer=KUND001&startDate=2025-01-01&endDate=2025-12-31&status=pending
 Authorization: Bearer {accessToken}
 ```
 
 ### Get Event by ID
+
 ```http
 GET /events/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Create Event
+
 ```http
 POST /events
 Authorization: Bearer {accessToken}
@@ -577,12 +636,14 @@ Content-Type: application/json
 ```
 
 ### Update Event
+
 ```http
 PUT /events/:id
 Authorization: Bearer {accessToken}
 ```
 
 ### Delete Event
+
 ```http
 DELETE /events/:id
 Authorization: Bearer {accessToken}
@@ -602,6 +663,7 @@ All endpoints return consistent error responses:
 ```
 
 **Common Status Codes:**
+
 - `200` - Success
 - `201` - Created
 - `400` - Bad Request (validation error)
@@ -616,6 +678,7 @@ All endpoints return consistent error responses:
 
 - **Limit**: 100 requests per 15 minutes per IP address
 - **Response when exceeded**:
+
 ```json
 {
   "error": "Too many requests",
@@ -628,6 +691,7 @@ All endpoints return consistent error responses:
 ## Authentication Header
 
 All authenticated endpoints require:
+
 ```
 Authorization: Bearer {your_jwt_token}
 ```
@@ -636,14 +700,14 @@ Authorization: Bearer {your_jwt_token}
 
 ## User Roles and Permissions
 
-| Role | Description | Permissions |
-|------|-------------|-------------|
-| SUPER_ADMIN | Full system access | All operations |
-| ADMIN | Administrative access | Most operations except super admin tasks |
-| TESTER | Field tester | Create/edit protocols, bookings |
-| LAB_WORKER | Laboratory worker | Manage lab data, protocols |
-| CUSTOMER | Client access | View own protocols and data |
-| CYLINDER | Cylinder management | Manage cylinder records |
+| Role        | Description           | Permissions                              |
+| ----------- | --------------------- | ---------------------------------------- |
+| SUPER_ADMIN | Full system access    | All operations                           |
+| ADMIN       | Administrative access | Most operations except super admin tasks |
+| TESTER      | Field tester          | Create/edit protocols, bookings          |
+| LAB_WORKER  | Laboratory worker     | Manage lab data, protocols               |
+| CUSTOMER    | Client access         | View own protocols and data              |
+| CYLINDER    | Cylinder management   | Manage cylinder records                  |
 
 ---
 
@@ -668,6 +732,7 @@ Authorization: Bearer {your_jwt_token}
 ## Mobile Integration Examples
 
 ### React Native
+
 ```javascript
 import ApiService from './services/api';
 
@@ -682,6 +747,7 @@ const result = await ApiService.submitProtocol(protocolData);
 ```
 
 ### Flutter
+
 ```dart
 final apiService = ApiService();
 
@@ -700,6 +766,7 @@ final result = await apiService.submitProtocol(protocolData);
 ## Support
 
 For API issues or questions:
+
 - Check INTEGRATION_GUIDE.md for protocol submission setup
 - Review SETUP_GUIDE.md for initial configuration
 - See README.md for overview and getting started

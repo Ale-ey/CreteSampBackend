@@ -1,6 +1,7 @@
 # Mobile API - Complete Documentation
 
 ## Table of Contents
+
 1. [Overview](#overview)
 2. [Authentication Flow](#authentication-flow)
 3. [API Response Format](#api-response-format)
@@ -13,6 +14,7 @@
 The Digital Provprotokoll Mobile API is a RESTful API designed specifically for mobile applications. It uses JWT (JSON Web Tokens) for authentication, which is better suited for mobile apps compared to session-based authentication.
 
 ### Key Features
+
 - Stateless authentication (JWT)
 - Role-based access control
 - Mobile-optimized responses
@@ -22,6 +24,7 @@ The Digital Provprotokoll Mobile API is a RESTful API designed specifically for 
 ## Authentication Flow
 
 ### 1. User Registration (Customer)
+
 ```javascript
 // POST /api/v1/auth/register
 const registerUser = async () => {
@@ -35,8 +38,8 @@ const registerUser = async () => {
       password: 'SecurePassword123',
       name: 'John Doe',
       phone: '+46123456789',
-      kundNummer: 'KUND001'
-    })
+      kundNummer: 'KUND001',
+    }),
   });
 
   const data = await response.json();
@@ -46,6 +49,7 @@ const registerUser = async () => {
 ```
 
 ### 2. User Login
+
 ```javascript
 // POST /api/v1/auth/login
 const loginUser = async () => {
@@ -56,8 +60,8 @@ const loginUser = async () => {
     },
     body: JSON.stringify({
       email: 'user@example.com',
-      password: 'password123'
-    })
+      password: 'password123',
+    }),
   });
 
   const data = await response.json();
@@ -74,6 +78,7 @@ const loginUser = async () => {
 ```
 
 ### 3. Making Authenticated Requests
+
 ```javascript
 const getBookings = async () => {
   const accessToken = await secureStorage.getItem('accessToken');
@@ -81,9 +86,9 @@ const getBookings = async () => {
   const response = await fetch('http://localhost:3001/api/v1/bookings', {
     method: 'GET',
     headers: {
-      'Authorization': `Bearer ${accessToken}`,
+      Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
-    }
+    },
   });
 
   if (response.status === 401) {
@@ -97,6 +102,7 @@ const getBookings = async () => {
 ```
 
 ### 4. Refreshing Access Token
+
 ```javascript
 // POST /api/v1/auth/refresh
 const refreshToken = async () => {
@@ -107,7 +113,7 @@ const refreshToken = async () => {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ refreshToken })
+    body: JSON.stringify({ refreshToken }),
   });
 
   const data = await response.json();
@@ -122,6 +128,7 @@ const refreshToken = async () => {
 ```
 
 ### 5. Logout
+
 ```javascript
 // POST /api/v1/auth/logout
 const logout = async () => {
@@ -130,8 +137,8 @@ const logout = async () => {
   await fetch('http://localhost:3001/api/v1/auth/logout', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${accessToken}`,
-    }
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
 
   // Clear stored tokens
@@ -144,6 +151,7 @@ const logout = async () => {
 ## API Response Format
 
 ### Success Response
+
 ```json
 {
   "success": true,
@@ -151,11 +159,12 @@ const logout = async () => {
   "data": {
     // Response data
   },
-  "count": 10  // Optional: for list endpoints
+  "count": 10 // Optional: for list endpoints
 }
 ```
 
 ### Error Response
+
 ```json
 {
   "error": "Error Type",
@@ -167,84 +176,84 @@ const logout = async () => {
 
 ### Authentication
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | /api/v1/auth/login | Login user | No |
-| POST | /api/v1/auth/register | Register customer | No |
-| POST | /api/v1/auth/refresh | Refresh access token | No |
-| POST | /api/v1/auth/logout | Logout user | Yes |
-| GET | /api/v1/auth/me | Get current user | Yes |
+| Method | Endpoint              | Description          | Auth Required |
+| ------ | --------------------- | -------------------- | ------------- |
+| POST   | /api/v1/auth/login    | Login user           | No            |
+| POST   | /api/v1/auth/register | Register customer    | No            |
+| POST   | /api/v1/auth/refresh  | Refresh access token | No            |
+| POST   | /api/v1/auth/logout   | Logout user          | Yes           |
+| GET    | /api/v1/auth/me       | Get current user     | Yes           |
 
 ### Bookings
 
-| Method | Endpoint | Description | Auth Required | Roles |
-|--------|----------|-------------|---------------|-------|
-| GET | /api/v1/bookings | Get all bookings | Yes | All |
-| GET | /api/v1/bookings/:id | Get booking by ID | Yes | All |
-| POST | /api/v1/bookings | Create booking | Yes | ADMIN, SUPER_ADMIN, TESTER |
-| PUT | /api/v1/bookings/:id | Update booking | Yes | ADMIN, SUPER_ADMIN, TESTER |
-| PATCH | /api/v1/bookings/:id/status | Update status | Yes | All |
-| DELETE | /api/v1/bookings/:id | Delete booking | Yes | ADMIN, SUPER_ADMIN |
+| Method | Endpoint                    | Description       | Auth Required | Roles                      |
+| ------ | --------------------------- | ----------------- | ------------- | -------------------------- |
+| GET    | /api/v1/bookings            | Get all bookings  | Yes           | All                        |
+| GET    | /api/v1/bookings/:id        | Get booking by ID | Yes           | All                        |
+| POST   | /api/v1/bookings            | Create booking    | Yes           | ADMIN, SUPER_ADMIN, TESTER |
+| PUT    | /api/v1/bookings/:id        | Update booking    | Yes           | ADMIN, SUPER_ADMIN, TESTER |
+| PATCH  | /api/v1/bookings/:id/status | Update status     | Yes           | All                        |
+| DELETE | /api/v1/bookings/:id        | Delete booking    | Yes           | ADMIN, SUPER_ADMIN         |
 
 ### Protocols
 
-| Method | Endpoint | Description | Auth Required | Roles |
-|--------|----------|-------------|---------------|-------|
-| GET | /api/v1/protocols | Get all protocols | Yes | All |
-| GET | /api/v1/protocols/:id | Get protocol by ID | Yes | All |
-| GET | /api/v1/protocols/search/:query | Search protocols | Yes | All |
-| POST | /api/v1/protocols | Create protocol | Yes | ADMIN, SUPER_ADMIN, TESTER, LAB_WORKER |
-| PUT | /api/v1/protocols/:id | Update protocol | Yes | ADMIN, SUPER_ADMIN, TESTER, LAB_WORKER |
-| DELETE | /api/v1/protocols/:id | Delete protocol | Yes | ADMIN, SUPER_ADMIN |
+| Method | Endpoint                        | Description        | Auth Required | Roles                                  |
+| ------ | ------------------------------- | ------------------ | ------------- | -------------------------------------- |
+| GET    | /api/v1/protocols               | Get all protocols  | Yes           | All                                    |
+| GET    | /api/v1/protocols/:id           | Get protocol by ID | Yes           | All                                    |
+| GET    | /api/v1/protocols/search/:query | Search protocols   | Yes           | All                                    |
+| POST   | /api/v1/protocols               | Create protocol    | Yes           | ADMIN, SUPER_ADMIN, TESTER, LAB_WORKER |
+| PUT    | /api/v1/protocols/:id           | Update protocol    | Yes           | ADMIN, SUPER_ADMIN, TESTER, LAB_WORKER |
+| DELETE | /api/v1/protocols/:id           | Delete protocol    | Yes           | ADMIN, SUPER_ADMIN                     |
 
 ### Customers
 
-| Method | Endpoint | Description | Auth Required | Roles |
-|--------|----------|-------------|---------------|-------|
-| GET | /api/v1/customers | Get all customers | Yes | ADMIN, SUPER_ADMIN, TESTER |
-| GET | /api/v1/customers/:kundNummer | Get customer | Yes | All (own data) |
-| GET | /api/v1/customers/:kundNummer/protocols | Get customer protocols | Yes | All (own data) |
-| GET | /api/v1/customers/:kundNummer/events | Get customer events | Yes | All (own data) |
+| Method | Endpoint                                | Description            | Auth Required | Roles                      |
+| ------ | --------------------------------------- | ---------------------- | ------------- | -------------------------- |
+| GET    | /api/v1/customers                       | Get all customers      | Yes           | ADMIN, SUPER_ADMIN, TESTER |
+| GET    | /api/v1/customers/:kundNummer           | Get customer           | Yes           | All (own data)             |
+| GET    | /api/v1/customers/:kundNummer/protocols | Get customer protocols | Yes           | All (own data)             |
+| GET    | /api/v1/customers/:kundNummer/events    | Get customer events    | Yes           | All (own data)             |
 
 ### Users
 
-| Method | Endpoint | Description | Auth Required | Roles |
-|--------|----------|-------------|---------------|-------|
-| GET | /api/v1/users | Get all users | Yes | ADMIN, SUPER_ADMIN |
-| GET | /api/v1/users/:id | Get user by ID | Yes | All (own data) |
-| PUT | /api/v1/users/:id | Update user | Yes | All (own data) |
-| PUT | /api/v1/users/:id/password | Change password | Yes | Owner only |
-| GET | /api/v1/users/:id/bookings | Get user bookings | Yes | All (own data) |
+| Method | Endpoint                   | Description       | Auth Required | Roles              |
+| ------ | -------------------------- | ----------------- | ------------- | ------------------ |
+| GET    | /api/v1/users              | Get all users     | Yes           | ADMIN, SUPER_ADMIN |
+| GET    | /api/v1/users/:id          | Get user by ID    | Yes           | All (own data)     |
+| PUT    | /api/v1/users/:id          | Update user       | Yes           | All (own data)     |
+| PUT    | /api/v1/users/:id/password | Change password   | Yes           | Owner only         |
+| GET    | /api/v1/users/:id/bookings | Get user bookings | Yes           | All (own data)     |
 
 ### Notifications
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | /api/v1/notifications | Get notifications | Yes |
-| GET | /api/v1/notifications/unread-count | Get unread count | Yes |
-| PATCH | /api/v1/notifications/:id/read | Mark as read | Yes |
-| POST | /api/v1/notifications/mark-all-read | Mark all read | Yes |
-| DELETE | /api/v1/notifications/:id | Delete notification | Yes |
+| Method | Endpoint                            | Description         | Auth Required |
+| ------ | ----------------------------------- | ------------------- | ------------- |
+| GET    | /api/v1/notifications               | Get notifications   | Yes           |
+| GET    | /api/v1/notifications/unread-count  | Get unread count    | Yes           |
+| PATCH  | /api/v1/notifications/:id/read      | Mark as read        | Yes           |
+| POST   | /api/v1/notifications/mark-all-read | Mark all read       | Yes           |
+| DELETE | /api/v1/notifications/:id           | Delete notification | Yes           |
 
 ### Cylinders
 
-| Method | Endpoint | Description | Auth Required | Roles |
-|--------|----------|-------------|---------------|-------|
-| GET | /api/v1/cylinders | Get all cylinders | Yes | All |
-| GET | /api/v1/cylinders/:id | Get cylinder by ID | Yes | All |
-| POST | /api/v1/cylinders | Create cylinder | Yes | ADMIN, SUPER_ADMIN, CYLINDER, TESTER |
-| PUT | /api/v1/cylinders/:id | Update cylinder | Yes | ADMIN, SUPER_ADMIN, CYLINDER, TESTER |
-| DELETE | /api/v1/cylinders/:id | Delete cylinder | Yes | ADMIN, SUPER_ADMIN |
+| Method | Endpoint              | Description        | Auth Required | Roles                                |
+| ------ | --------------------- | ------------------ | ------------- | ------------------------------------ |
+| GET    | /api/v1/cylinders     | Get all cylinders  | Yes           | All                                  |
+| GET    | /api/v1/cylinders/:id | Get cylinder by ID | Yes           | All                                  |
+| POST   | /api/v1/cylinders     | Create cylinder    | Yes           | ADMIN, SUPER_ADMIN, CYLINDER, TESTER |
+| PUT    | /api/v1/cylinders/:id | Update cylinder    | Yes           | ADMIN, SUPER_ADMIN, CYLINDER, TESTER |
+| DELETE | /api/v1/cylinders/:id | Delete cylinder    | Yes           | ADMIN, SUPER_ADMIN                   |
 
 ### Events
 
-| Method | Endpoint | Description | Auth Required | Roles |
-|--------|----------|-------------|---------------|-------|
-| GET | /api/v1/events | Get all events | Yes | All |
-| GET | /api/v1/events/:id | Get event by ID | Yes | All |
-| POST | /api/v1/events | Create event | Yes | ADMIN, SUPER_ADMIN, TESTER |
-| PUT | /api/v1/events/:id | Update event | Yes | ADMIN, SUPER_ADMIN, TESTER |
-| DELETE | /api/v1/events/:id | Delete event | Yes | ADMIN, SUPER_ADMIN |
+| Method | Endpoint           | Description     | Auth Required | Roles                      |
+| ------ | ------------------ | --------------- | ------------- | -------------------------- |
+| GET    | /api/v1/events     | Get all events  | Yes           | All                        |
+| GET    | /api/v1/events/:id | Get event by ID | Yes           | All                        |
+| POST   | /api/v1/events     | Create event    | Yes           | ADMIN, SUPER_ADMIN, TESTER |
+| PUT    | /api/v1/events/:id | Update event    | Yes           | ADMIN, SUPER_ADMIN, TESTER |
+| DELETE | /api/v1/events/:id | Delete event    | Yes           | ADMIN, SUPER_ADMIN         |
 
 ## Mobile Integration Guide
 
@@ -444,12 +453,14 @@ class ApiService {
 ## Best Practices
 
 ### 1. Token Storage
+
 - **React Native**: Use `@react-native-async-storage/async-storage` or `react-native-keychain`
 - **Flutter**: Use `flutter_secure_storage` or `shared_preferences`
 - **iOS**: Use Keychain
 - **Android**: Use EncryptedSharedPreferences
 
 ### 2. Error Handling
+
 ```javascript
 try {
   const data = await api.getBookings();
@@ -468,18 +479,23 @@ try {
 ```
 
 ### 3. Network State
+
 Always check network connectivity before making requests.
 
 ### 4. Caching
+
 Implement caching for frequently accessed data to reduce API calls.
 
 ### 5. Pagination
+
 For list endpoints, implement pagination to improve performance.
 
 ### 6. Offline Support
+
 Store critical data locally and sync when online.
 
 ### 7. Request Cancellation
+
 Implement request cancellation for long-running requests when users navigate away.
 
 ## Support

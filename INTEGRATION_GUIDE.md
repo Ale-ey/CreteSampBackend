@@ -7,6 +7,7 @@ Protocol submission in the mobile API requires integration with the existing PDF
 ## Why This Integration is Needed
 
 The protocol submission flow involves:
+
 1. Creating/updating protocol in the database
 2. Generating PDF documents (external and internal versions)
 3. Uploading PDFs to Supabase storage
@@ -188,13 +189,16 @@ If you don't want to duplicate utilities, you can proxy protocol submission requ
 router.post('/', authenticateToken, async (req, res) => {
   try {
     // Forward request to main API
-    const response = await fetch(`${process.env.MAIN_API_URL}/api/submit-form`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(req.body)
-    });
+    const response = await fetch(
+      `${process.env.MAIN_API_URL}/api/submit-form`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(req.body),
+      }
+    );
 
     const data = await response.json();
 
@@ -203,18 +207,20 @@ router.post('/', authenticateToken, async (req, res) => {
     console.error('Protocol submission error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'Failed to submit protocol'
+      message: 'Failed to submit protocol',
     });
   }
 });
 ```
 
 Add to `.env`:
+
 ```env
 MAIN_API_URL="http://localhost:3000"  # Your main Next.js app URL
 ```
 
 This approach:
+
 - ✅ No code duplication
 - ✅ Maintains single source of truth
 - ✅ Easier to maintain
@@ -263,6 +269,7 @@ curl -X POST http://localhost:3001/api/v1/protocol-submission \
 ### PDF generation fails
 
 **Solution**: Ensure all required dependencies are installed:
+
 ```bash
 npm install @react-pdf/renderer pdfkit pdfkit-table
 ```
@@ -280,6 +287,7 @@ For production:
 ## Support
 
 For issues with protocol submission integration, check:
+
 - Main app's `app/api/submit-form/route.ts` for reference implementation
 - `utils/pdf-generator.js` for PDF generation logic
 - `utils/email.ts` for email sending logic

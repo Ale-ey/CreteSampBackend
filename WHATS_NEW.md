@@ -7,6 +7,7 @@ The mobile API has been significantly enhanced to include **ALL** existing funct
 ## ✅ New Features Added
 
 ### 1. **Admin Dashboard Endpoints** ✨
+
 Complete admin dashboard statistics and management:
 
 - **GET `/api/v1/admin/stats/basic`** - Quick stats (protocols, staff, online users)
@@ -19,6 +20,7 @@ Complete admin dashboard statistics and management:
 **File**: `src/routes/admin.routes.js`
 
 ### 2. **Customer Search Functionality** 🔍
+
 Advanced customer lookup by multiple criteria:
 
 - **GET `/api/v1/customers/search?littroNumber=L123`** - Search by littro number
@@ -29,12 +31,14 @@ Advanced customer lookup by multiple criteria:
 **File**: `src/routes/customer.routes.js` (updated)
 
 ### 3. **Protocol Submission with PDF & Email** 📄
+
 Complete protocol submission workflow:
 
 - **POST `/api/v1/protocol-submission`** - Submit protocol (generates PDF, sends email)
 - **POST `/api/v1/protocol-submission/draft`** - Save as draft
 
 **Features:**
+
 - ✅ PDF generation (external and internal versions)
 - ✅ Email sending with attachments
 - ✅ Supabase storage integration
@@ -45,6 +49,7 @@ Complete protocol submission workflow:
 **File**: `src/routes/protocol-submission.routes.js`
 
 ### 4. **Universal User Authentication** 🔐
+
 Authentication now supports **ALL** user types (not just customers):
 
 - **Tester** registration and login
@@ -53,6 +58,7 @@ Authentication now supports **ALL** user types (not just customers):
 - **Cylinder** user registration and login
 
 **Updated Endpoint:**
+
 ```http
 POST /api/v1/auth/register
 {
@@ -98,3 +104,4 @@ mobile-api/
 ├── QUICK_REFERENCE.md
 └── CHANGELOG.md
 
+```

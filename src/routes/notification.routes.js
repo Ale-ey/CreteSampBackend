@@ -1,7 +1,9 @@
 const express = require('express');
 const { authenticateToken } = require('../middleware/auth.middleware');
 const prisma = require('../config/database');
-const { sendPushNotification } = require('../services/pushNotification.service');
+const {
+  sendPushNotification,
+} = require('../services/pushNotification.service');
 
 const router = express.Router();
 
@@ -18,8 +20,8 @@ router.get('/', async (req, res) => {
     const where = {
       OR: [
         { userId: req.user.id },
-        { userId: null } // Global notifications
-      ]
+        { userId: null }, // Global notifications
+      ],
     };
 
     if (isRead !== undefined) {
@@ -33,21 +35,21 @@ router.get('/', async (req, res) => {
     const notifications = await prisma.notification.findMany({
       where,
       orderBy: {
-        createdAt: 'desc'
+        createdAt: 'desc',
       },
-      take: parseInt(limit)
+      take: parseInt(limit),
     });
 
     return res.json({
       success: true,
       data: { notifications },
-      count: notifications.length
+      count: notifications.length,
     });
   } catch (error) {
     console.error('Get notifications error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching notifications'
+      message: 'An error occurred while fetching notifications',
     });
   }
 });
@@ -60,23 +62,20 @@ router.get('/unread-count', async (req, res) => {
   try {
     const count = await prisma.notification.count({
       where: {
-        OR: [
-          { userId: req.user.id },
-          { userId: null }
-        ],
-        isRead: false
-      }
+        OR: [{ userId: req.user.id }, { userId: null }],
+        isRead: false,
+      },
     });
 
     return res.json({
       success: true,
-      data: { count }
+      data: { count },
     });
   } catch (error) {
     console.error('Get unread count error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching unread count'
+      message: 'An error occurred while fetching unread count',
     });
   }
 });
@@ -90,13 +89,13 @@ router.patch('/:id/read', async (req, res) => {
     const { id } = req.params;
 
     const notification = await prisma.notification.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!notification) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Notification not found'
+        message: 'Notification not found',
       });
     }
 
@@ -104,25 +103,25 @@ router.patch('/:id/read', async (req, res) => {
     if (notification.userId && notification.userId !== req.user.id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to update this notification'
+        message: 'You do not have permission to update this notification',
       });
     }
 
     const updatedNotification = await prisma.notification.update({
       where: { id },
-      data: { isRead: true }
+      data: { isRead: true },
     });
 
     return res.json({
       success: true,
       message: 'Notification marked as read',
-      data: { notification: updatedNotification }
+      data: { notification: updatedNotification },
     });
   } catch (error) {
     console.error('Mark notification read error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while updating notification'
+      message: 'An error occurred while updating notification',
     });
   }
 });
@@ -138,7 +137,7 @@ router.post('/', async (req, res) => {
     if (!title || !message) {
       return res.status(400).json({
         error: 'Validation error',
-        message: 'Title and message are required'
+        message: 'Title and message are required',
       });
     }
 
@@ -149,8 +148,8 @@ router.post('/', async (req, res) => {
         message,
         type: type || 'INFO',
         userId: userId || null,
-        metadata: metadata || null
-      }
+        metadata: metadata || null,
+      },
     });
 
     // Send push notification if user has deviceToken
@@ -158,7 +157,7 @@ router.post('/', async (req, res) => {
       try {
         const user = await prisma.user.findUnique({
           where: { id: userId },
-          select: { deviceToken: true }
+          select: { deviceToken: true },
         });
 
         if (user && user.deviceToken) {
@@ -178,13 +177,13 @@ router.post('/', async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Notification created successfully',
-      data: { notification }
+      data: { notification },
     });
   } catch (error) {
     console.error('Create notification error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while creating notification'
+      message: 'An error occurred while creating notification',
     });
   }
 });
@@ -197,26 +196,23 @@ router.post('/mark-all-read', async (req, res) => {
   try {
     await prisma.notification.updateMany({
       where: {
-        OR: [
-          { userId: req.user.id },
-          { userId: null }
-        ],
-        isRead: false
+        OR: [{ userId: req.user.id }, { userId: null }],
+        isRead: false,
       },
       data: {
-        isRead: true
-      }
+        isRead: true,
+      },
     });
 
     return res.json({
       success: true,
-      message: 'All notifications marked as read'
+      message: 'All notifications marked as read',
     });
   } catch (error) {
     console.error('Mark all read error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while updating notifications'
+      message: 'An error occurred while updating notifications',
     });
   }
 });
@@ -230,13 +226,13 @@ router.delete('/:id', async (req, res) => {
     const { id } = req.params;
 
     const notification = await prisma.notification.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!notification) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Notification not found'
+        message: 'Notification not found',
       });
     }
 
@@ -244,23 +240,23 @@ router.delete('/:id', async (req, res) => {
     if (notification.userId && notification.userId !== req.user.id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to delete this notification'
+        message: 'You do not have permission to delete this notification',
       });
     }
 
     await prisma.notification.delete({
-      where: { id }
+      where: { id },
     });
 
     return res.json({
       success: true,
-      message: 'Notification deleted successfully'
+      message: 'Notification deleted successfully',
     });
   } catch (error) {
     console.error('Delete notification error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while deleting notification'
+      message: 'An error occurred while deleting notification',
     });
   }
 });

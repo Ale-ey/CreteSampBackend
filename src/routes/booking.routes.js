@@ -1,5 +1,8 @@
 const express = require('express');
-const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
+const {
+  authenticateToken,
+  requireRole,
+} = require('../middleware/auth.middleware');
 const Joi = require('joi');
 const prisma = require('../config/database');
 
@@ -23,7 +26,7 @@ const createBookingSchema = Joi.object({
   extraInfo: Joi.string().optional(),
   kontaktInfo: Joi.string().optional(),
   urvaskningsprov: Joi.boolean().optional(),
-  testerId: Joi.string().optional()
+  testerId: Joi.string().optional(),
 });
 
 /**
@@ -49,7 +52,7 @@ router.get('/', async (req, res) => {
 
       where.startTime = {
         gte: searchDate,
-        lt: nextDay
+        lt: nextDay,
       };
     }
 
@@ -68,25 +71,25 @@ router.get('/', async (req, res) => {
             id: true,
             name: true,
             email: true,
-            phone: true
-          }
-        }
+            phone: true,
+          },
+        },
       },
       orderBy: {
-        startTime: 'asc'
-      }
+        startTime: 'asc',
+      },
     });
 
     return res.json({
       success: true,
       data: { bookings },
-      count: bookings.length
+      count: bookings.length,
     });
   } catch (error) {
     console.error('Get bookings error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching bookings'
+      message: 'An error occurred while fetching bookings',
     });
   }
 });
@@ -108,16 +111,16 @@ router.get('/:id', async (req, res) => {
             id: true,
             name: true,
             email: true,
-            phone: true
-          }
-        }
-      }
+            phone: true,
+          },
+        },
+      },
     });
 
     if (!booking) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Booking not found'
+        message: 'Booking not found',
       });
     }
 
@@ -125,19 +128,19 @@ router.get('/:id', async (req, res) => {
     if (!isAdmin && booking.testerId !== req.user.id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to view this booking'
+        message: 'You do not have permission to view this booking',
       });
     }
 
     return res.json({
       success: true,
-      data: { booking }
+      data: { booking },
     });
   } catch (error) {
     console.error('Get booking error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching booking'
+      message: 'An error occurred while fetching booking',
     });
   }
 });
@@ -146,109 +149,117 @@ router.get('/:id', async (req, res) => {
  * POST /api/v1/bookings
  * Create new booking
  */
-router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const { error, value } = createBookingSchema.validate(req.body);
-    if (error) {
-      return res.status(400).json({
-        error: 'Validation error',
-        message: error.details[0].message
+router.post(
+  '/',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const { error, value } = createBookingSchema.validate(req.body);
+      if (error) {
+        return res.status(400).json({
+          error: 'Validation error',
+          message: error.details[0].message,
+        });
+      }
+
+      const booking = await prisma.booking.create({
+        data: {
+          ...value,
+          testingType: value.testingType,
+        },
+        include: {
+          User: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              phone: true,
+            },
+          },
+        },
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Booking created successfully',
+        data: { booking },
+      });
+    } catch (error) {
+      console.error('Create booking error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'An error occurred while creating booking',
       });
     }
-
-    const booking = await prisma.booking.create({
-      data: {
-        ...value,
-        testingType: value.testingType
-      },
-      include: {
-        User: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true
-          }
-        }
-      }
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: 'Booking created successfully',
-      data: { booking }
-    });
-  } catch (error) {
-    console.error('Create booking error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'An error occurred while creating booking'
-    });
   }
-});
+);
 
 /**
  * PUT /api/v1/bookings/:id
  * Update booking
  */
-router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const { id } = req.params;
-    const updateData = req.body;
+router.put(
+  '/:id',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
 
-    const existingBooking = await prisma.booking.findUnique({
-      where: { id }
-    });
-
-    if (!existingBooking) {
-      return res.status(404).json({
-        error: 'Not found',
-        message: 'Booking not found'
+      const existingBooking = await prisma.booking.findUnique({
+        where: { id },
       });
-    }
 
-    // Check permission
-    const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(req.user.user_role);
-    if (!isAdmin && existingBooking.testerId !== req.user.id) {
-      return res.status(403).json({
-        error: 'Forbidden',
-        message: 'You do not have permission to update this booking'
-      });
-    }
-
-    // Handle testingType JSON array field - wrap with 'set' for Prisma update
-    if (updateData.testingType && Array.isArray(updateData.testingType)) {
-      updateData.testingType = { set: updateData.testingType };
-    }
-
-    const booking = await prisma.booking.update({
-      where: { id },
-      data: updateData,
-      include: {
-        User: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true
-          }
-        }
+      if (!existingBooking) {
+        return res.status(404).json({
+          error: 'Not found',
+          message: 'Booking not found',
+        });
       }
-    });
 
-    return res.json({
-      success: true,
-      message: 'Booking updated successfully',
-      data: { booking }
-    });
-  } catch (error) {
-    console.error('Update booking error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'An error occurred while updating booking'
-    });
+      // Check permission
+      const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(req.user.user_role);
+      if (!isAdmin && existingBooking.testerId !== req.user.id) {
+        return res.status(403).json({
+          error: 'Forbidden',
+          message: 'You do not have permission to update this booking',
+        });
+      }
+
+      // Handle testingType JSON array field - wrap with 'set' for Prisma update
+      if (updateData.testingType && Array.isArray(updateData.testingType)) {
+        updateData.testingType = { set: updateData.testingType };
+      }
+
+      const booking = await prisma.booking.update({
+        where: { id },
+        data: updateData,
+        include: {
+          User: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              phone: true,
+            },
+          },
+        },
+      });
+
+      return res.json({
+        success: true,
+        message: 'Booking updated successfully',
+        data: { booking },
+      });
+    } catch (error) {
+      console.error('Update booking error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'An error occurred while updating booking',
+      });
+    }
   }
-});
+);
 
 /**
  * DELETE /api/v1/bookings/:id
@@ -259,29 +270,29 @@ router.delete('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
     const { id } = req.params;
 
     const existingBooking = await prisma.booking.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!existingBooking) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Booking not found'
+        message: 'Booking not found',
       });
     }
 
     await prisma.booking.delete({
-      where: { id }
+      where: { id },
     });
 
     return res.json({
       success: true,
-      message: 'Booking deleted successfully'
+      message: 'Booking deleted successfully',
     });
   } catch (error) {
     console.error('Delete booking error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while deleting booking'
+      message: 'An error occurred while deleting booking',
     });
   }
 });
@@ -295,12 +306,19 @@ router.patch('/:id/status', async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
-    const validStatuses = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'WAITING', 'DELETED'];
+    const validStatuses = [
+      'PENDING',
+      'CONFIRMED',
+      'COMPLETED',
+      'CANCELLED',
+      'WAITING',
+      'DELETED',
+    ];
 
     if (!validStatuses.includes(status)) {
       return res.status(400).json({
         error: 'Invalid status',
-        message: `Status must be one of: ${validStatuses.join(', ')}`
+        message: `Status must be one of: ${validStatuses.join(', ')}`,
       });
     }
 
@@ -313,22 +331,22 @@ router.patch('/:id/status', async (req, res) => {
             id: true,
             name: true,
             email: true,
-            phone: true
-          }
-        }
-      }
+            phone: true,
+          },
+        },
+      },
     });
 
     return res.json({
       success: true,
       message: 'Booking status updated successfully',
-      data: { booking }
+      data: { booking },
     });
   } catch (error) {
     console.error('Update booking status error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while updating booking status'
+      message: 'An error occurred while updating booking status',
     });
   }
 });

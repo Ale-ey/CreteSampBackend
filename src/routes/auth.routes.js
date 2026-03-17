@@ -16,15 +16,15 @@ router.get('/', (req, res) => {
       register: 'POST /api/v1/auth/register',
       refresh: 'POST /api/v1/auth/refresh',
       logout: 'POST /api/v1/auth/logout',
-      me: 'GET /api/v1/auth/me'
-    }
+      me: 'GET /api/v1/auth/me',
+    },
   });
 });
 
 // Validation schemas
 const loginSchema = Joi.object({
   email: Joi.string().email().required(),
-  password: Joi.string().required()
+  password: Joi.string().required(),
 });
 
 const registerSchema = Joi.object({
@@ -32,7 +32,7 @@ const registerSchema = Joi.object({
   password: Joi.string().min(6).required(),
   name: Joi.string().required(),
   phone: Joi.string().allow('', null).optional(),
-  kundNummer: Joi.string().allow('', null).optional()
+  kundNummer: Joi.string().allow('', null).optional(),
 });
 
 /**
@@ -46,7 +46,7 @@ router.post('/login', async (req, res) => {
     if (error) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.details[0].message
+        message: error.details[0].message,
       });
     }
 
@@ -64,14 +64,14 @@ router.post('/login', async (req, res) => {
         isVerified: true,
         phone: true,
         kundNummer: true,
-        image: true
-      }
+        image: true,
+      },
     });
 
     if (!user) {
       return res.status(401).json({
         error: 'Authentication failed',
-        message: 'Invalid email or password'
+        message: 'Invalid email or password',
       });
     }
 
@@ -80,7 +80,7 @@ router.post('/login', async (req, res) => {
     if (!passwordMatch) {
       return res.status(401).json({
         error: 'Authentication failed',
-        message: 'Invalid email or password'
+        message: 'Invalid email or password',
       });
     }
 
@@ -88,7 +88,7 @@ router.post('/login', async (req, res) => {
     if (!user.isVerified) {
       return res.status(403).json({
         error: 'Account not verified',
-        message: 'Please verify your account before logging in'
+        message: 'Please verify your account before logging in',
       });
     }
 
@@ -103,8 +103,8 @@ router.post('/login', async (req, res) => {
       where: { id: user.id },
       data: {
         lastSeen: new Date(),
-        isOnline: true
-      }
+        isOnline: true,
+      },
     });
 
     return res.json({
@@ -113,14 +113,14 @@ router.post('/login', async (req, res) => {
       data: {
         user: userWithoutPassword,
         accessToken,
-        refreshToken
-      }
+        refreshToken,
+      },
     });
   } catch (error) {
     console.error('Login error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred during login'
+      message: 'An error occurred during login',
     });
   }
 });
@@ -136,7 +136,7 @@ router.post('/register', async (req, res) => {
     if (error) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.details[0].message
+        message: error.details[0].message,
       });
     }
 
@@ -148,19 +148,19 @@ router.post('/register', async (req, res) => {
     if (!validRoles.includes(userRole)) {
       return res.status(400).json({
         error: 'Invalid role',
-        message: `user_role must be one of: ${validRoles.join(', ')}`
+        message: `user_role must be one of: ${validRoles.join(', ')}`,
       });
     }
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
-      where: { email }
+      where: { email },
     });
 
     if (existingUser) {
       return res.status(409).json({
         error: 'User already exists',
-        message: 'An account with this email already exists'
+        message: 'An account with this email already exists',
       });
     }
 
@@ -176,7 +176,7 @@ router.post('/register', async (req, res) => {
         phone,
         kundNummer: userRole === 'CUSTOMER' ? kundNummer : null,
         user_role: userRole,
-        isVerified: false // Requires admin verification
+        isVerified: false, // Requires admin verification
       },
       select: {
         id: true,
@@ -185,20 +185,20 @@ router.post('/register', async (req, res) => {
         user_role: true,
         isVerified: true,
         phone: true,
-        kundNummer: true
-      }
+        kundNummer: true,
+      },
     });
 
     return res.status(201).json({
       success: true,
       message: 'Registration successful. Please wait for admin verification.',
-      data: { user }
+      data: { user },
     });
   } catch (error) {
     console.error('Registration error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred during registration'
+      message: 'An error occurred during registration',
     });
   }
 });
@@ -214,7 +214,7 @@ router.post('/refresh', async (req, res) => {
     if (!refreshToken) {
       return res.status(400).json({
         error: 'Refresh token required',
-        message: 'Please provide a refresh token'
+        message: 'Please provide a refresh token',
       });
     }
 
@@ -227,14 +227,14 @@ router.post('/refresh', async (req, res) => {
       select: {
         id: true,
         email: true,
-        isVerified: true
-      }
+        isVerified: true,
+      },
     });
 
     if (!user || !user.isVerified) {
       return res.status(401).json({
         error: 'Invalid refresh token',
-        message: 'User not found or not verified'
+        message: 'User not found or not verified',
       });
     }
 
@@ -244,20 +244,20 @@ router.post('/refresh', async (req, res) => {
     return res.json({
       success: true,
       message: 'Token refreshed successfully',
-      data: tokens
+      data: tokens,
     });
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({
         error: 'Refresh token expired',
-        message: 'Please login again'
+        message: 'Please login again',
       });
     }
 
     console.error('Token refresh error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while refreshing token'
+      message: 'An error occurred while refreshing token',
     });
   }
 });
@@ -272,19 +272,19 @@ router.post('/logout', authenticateToken, async (req, res) => {
       where: { id: req.user.id },
       data: {
         isOnline: false,
-        lastSeen: new Date()
-      }
+        lastSeen: new Date(),
+      },
     });
 
     return res.json({
       success: true,
-      message: 'Logout successful'
+      message: 'Logout successful',
     });
   } catch (error) {
     console.error('Logout error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred during logout'
+      message: 'An error occurred during logout',
     });
   }
 });
@@ -308,19 +308,19 @@ router.get('/me', authenticateToken, async (req, res) => {
         image: true,
         createdAt: true,
         lastSeen: true,
-        isOnline: true
-      }
+        isOnline: true,
+      },
     });
 
     return res.json({
       success: true,
-      data: { user }
+      data: { user },
     });
   } catch (error) {
     console.error('Get profile error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching profile'
+      message: 'An error occurred while fetching profile',
     });
   }
 });

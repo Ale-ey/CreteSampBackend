@@ -155,18 +155,18 @@ Get a specific scheduled test by ID.
 
 ### Field Mapping: Scheduled Test → Protocol Form
 
-| Scheduled Test Field | Protocol Form Field | Description |
-|---------------------|---------------------|-------------|
-| `orderNumber` | `orderNumber` | Order number |
-| `arbetsplatsNumber` | `arbetsplatsNumber` | Workplace number |
-| `arbetsplatsAddress` | `arbetsplatsAddress` | Workplace address |
-| `kundName` | `kundName` | Customer name |
-| `provningType` | `provningType` | Sampling type (factory/construction) |
-| `testingType` | `testingType` | Array of `{ type, count }` objects |
-| `extraInfo` | `extraInfo` | Comments/notes |
-| `provtagningsdatum` | `provtagningsdatum` | Sampling date |
-| `startTime` | `startTime` | Start time |
-| `endTime` | `endTime` | End time |
+| Scheduled Test Field | Protocol Form Field  | Description                          |
+| -------------------- | -------------------- | ------------------------------------ |
+| `orderNumber`        | `orderNumber`        | Order number                         |
+| `arbetsplatsNumber`  | `arbetsplatsNumber`  | Workplace number                     |
+| `arbetsplatsAddress` | `arbetsplatsAddress` | Workplace address                    |
+| `kundName`           | `kundName`           | Customer name                        |
+| `provningType`       | `provningType`       | Sampling type (factory/construction) |
+| `testingType`        | `testingType`        | Array of `{ type, count }` objects   |
+| `extraInfo`          | `extraInfo`          | Comments/notes                       |
+| `provtagningsdatum`  | `provtagningsdatum`  | Sampling date                        |
+| `startTime`          | `startTime`          | Start time                           |
+| `endTime`            | `endTime`            | End time                             |
 
 **Note:** The `bookingId` field can be stored in the protocol's `bookingId` field to link the protocol back to the original scheduled test.
 
@@ -332,7 +332,7 @@ const handleSelectTest = (scheduledTest) => {
       provtagningsdatum: scheduledTest.provtagningsdatum,
       startTime: scheduledTest.startTime,
       endTime: scheduledTest.endTime,
-    }
+    },
   });
 };
 ```

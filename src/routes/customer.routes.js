@@ -1,5 +1,8 @@
 const express = require('express');
-const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
+const {
+  authenticateToken,
+  requireRole,
+} = require('../middleware/auth.middleware');
 const prisma = require('../config/database');
 
 const router = express.Router();
@@ -43,7 +46,7 @@ router.get('/search', async (req, res) => {
               arbetsplatsAddress: protocol.arbetsplatsAddress,
               orderNumber: protocol.orderNumber,
               littroNumber: protocol.littroNumber,
-            }
+            },
           });
         }
 
@@ -55,7 +58,7 @@ router.get('/search', async (req, res) => {
             arbetsplatsAddress: protocol.arbetsplatsAddress,
             orderNumber: protocol.orderNumber,
             littroNumber: protocol.littroNumber,
-          }
+          },
         });
       }
     } else if (arbetsplatsNumber) {
@@ -72,7 +75,7 @@ router.get('/search', async (req, res) => {
             ...arbetsplats.Customer,
             arbetsplatsNumber: arbetsplats.arbetsplatsNumber,
             arbetsplatsAddress: arbetsplats.arbetsplatsAddress,
-          }
+          },
         });
       }
 
@@ -92,7 +95,7 @@ router.get('/search', async (req, res) => {
             arbetsplatsAddress: protocol.arbetsplatsAddress,
             orderNumber: protocol.orderNumber,
             littroNumber: protocol.littroNumber,
-          }
+          },
         });
       }
     } else if (kundName) {
@@ -110,19 +113,19 @@ router.get('/search', async (req, res) => {
     if (!customer) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Customer not found'
+        message: 'Customer not found',
       });
     }
 
     return res.json({
       success: true,
-      data: customer
+      data: customer,
     });
   } catch (error) {
     console.error('Search customer error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while searching for customer'
+      message: 'An error occurred while searching for customer',
     });
   }
 });
@@ -131,45 +134,49 @@ router.get('/search', async (req, res) => {
  * GET /api/v1/customers
  * Get all customers
  */
-router.get('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 25;
-    const skip = (page - 1) * limit;
+router.get(
+  '/',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 25;
+      const skip = (page - 1) * limit;
 
-    const [customers, total] = await Promise.all([
-      prisma.customer.findMany({
-        include: {
-          Arbetsplats: true
-        },
-        orderBy: {
-          kundName: 'asc'
-        },
-        take: limit,
-        skip
-      }),
-      prisma.customer.count()
-    ]);
+      const [customers, total] = await Promise.all([
+        prisma.customer.findMany({
+          include: {
+            Arbetsplats: true,
+          },
+          orderBy: {
+            kundName: 'asc',
+          },
+          take: limit,
+          skip,
+        }),
+        prisma.customer.count(),
+      ]);
 
-    return res.json({
-      success: true,
-      data: { customers },
-      count: customers.length,
-      meta: {
-        total,
-        page,
-        limit,
-        pages: Math.ceil(total / limit)
-      }
-    });
-  } catch (error) {
-    console.error('Get customers error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'An error occurred while fetching customers'
-    });
+      return res.json({
+        success: true,
+        data: { customers },
+        count: customers.length,
+        meta: {
+          total,
+          page,
+          limit,
+          pages: Math.ceil(total / limit),
+        },
+      });
+    } catch (error) {
+      console.error('Get customers error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'An error occurred while fetching customers',
+      });
+    }
   }
-});
+);
 
 /**
  * GET /api/v1/customers/:kundNummer
@@ -184,33 +191,33 @@ router.get('/:kundNummer', async (req, res) => {
     if (isCustomer && req.user.kundNummer !== kundNummer) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to view this customer'
+        message: 'You do not have permission to view this customer',
       });
     }
 
     const customer = await prisma.customer.findUnique({
       where: { kundNummer },
       include: {
-        Arbetsplats: true
-      }
+        Arbetsplats: true,
+      },
     });
 
     if (!customer) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Customer not found'
+        message: 'Customer not found',
       });
     }
 
     return res.json({
       success: true,
-      data: { customer }
+      data: { customer },
     });
   } catch (error) {
     console.error('Get customer error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching customer'
+      message: 'An error occurred while fetching customer',
     });
   }
 });
@@ -228,39 +235,39 @@ router.get('/:kundNummer/protocols', async (req, res) => {
     if (isCustomer && req.user.kundNummer !== kundNummer) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to view these protocols'
+        message: 'You do not have permission to view these protocols',
       });
     }
 
     const protocols = await prisma.provProtokoll.findMany({
       where: {
         kundNummer,
-        deleted: false
+        deleted: false,
       },
       include: {
         User: {
           select: {
             id: true,
             name: true,
-            email: true
-          }
-        }
+            email: true,
+          },
+        },
       },
       orderBy: {
-        createdAt: 'desc'
-      }
+        createdAt: 'desc',
+      },
     });
 
     return res.json({
       success: true,
       data: { protocols },
-      count: protocols.length
+      count: protocols.length,
     });
   } catch (error) {
     console.error('Get customer protocols error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching protocols'
+      message: 'An error occurred while fetching protocols',
     });
   }
 });
@@ -274,44 +281,44 @@ router.get('/:kundNummer/events', async (req, res) => {
     const { kundNummer } = req.params;
 
     const customer = await prisma.customer.findUnique({
-      where: { kundNummer }
+      where: { kundNummer },
     });
 
     if (!customer) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Customer not found'
+        message: 'Customer not found',
       });
     }
 
     const events = await prisma.customerEvent.findMany({
       where: {
-        kundId: customer.id
+        kundId: customer.id,
       },
       include: {
         User: {
           select: {
             id: true,
             name: true,
-            email: true
-          }
-        }
+            email: true,
+          },
+        },
       },
       orderBy: {
-        eventDate: 'desc'
-      }
+        eventDate: 'desc',
+      },
     });
 
     return res.json({
       success: true,
       data: { events },
-      count: events.length
+      count: events.length,
     });
   } catch (error) {
     console.error('Get customer events error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching events'
+      message: 'An error occurred while fetching events',
     });
   }
 });
@@ -327,7 +334,7 @@ router.get('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
     if (!arbetsplatsnummer) {
       return res.status(400).json({
         error: 'Validation error',
-        message: 'Arbetsplatsnummer is required'
+        message: 'Arbetsplatsnummer is required',
       });
     }
 
@@ -341,7 +348,7 @@ router.get('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
     if (!customer) {
       return res.status(404).json({
         exists: false,
-        message: 'Customer not found'
+        message: 'Customer not found',
       });
     }
 
@@ -355,14 +362,14 @@ router.get('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
           arbetsplatsAddress: customer.arbetsplatsAddress,
           kundNummer: customer.kundNummer || '',
           littranummer: customer.littranummer || [],
-        }
-      }
+        },
+      },
     });
   } catch (error) {
     console.error('Get customer by arbetsplats error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching customer'
+      message: 'An error occurred while fetching customer',
     });
   }
 });
@@ -379,7 +386,8 @@ router.post('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
     if (!arbetsplatsnummer || !kundName || !arbetsplatsAddress) {
       return res.status(400).json({
         error: 'Validation error',
-        message: 'Arbetsplatsnummer, kundName, and arbetsplatsAddress are required'
+        message:
+          'Arbetsplatsnummer, kundName, and arbetsplatsAddress are required',
       });
     }
 
@@ -391,7 +399,9 @@ router.post('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
         arbetsplatsAddress: arbetsplatsAddress,
         kundNummer: kundNummer || null,
         littranummer: littranummer
-          ? (Array.isArray(littranummer) ? littranummer : [littranummer])
+          ? Array.isArray(littranummer)
+            ? littranummer
+            : [littranummer]
           : undefined,
         updatedAt: new Date(),
       },
@@ -401,7 +411,9 @@ router.post('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
         arbetsplatsAddress: arbetsplatsAddress,
         kundNummer: kundNummer || null,
         littranummer: littranummer
-          ? (Array.isArray(littranummer) ? littranummer : [littranummer])
+          ? Array.isArray(littranummer)
+            ? littranummer
+            : [littranummer]
           : [],
       },
     });
@@ -415,14 +427,14 @@ router.post('/arbetsplats/:arbetsplatsnummer', async (req, res) => {
           arbetsplatsAddress: customer.arbetsplatsAddress,
           kundNummer: customer.kundNummer || '',
           littranummer: customer.littranummer || [],
-        }
-      }
+        },
+      },
     });
   } catch (error) {
     console.error('Create/update customer error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while creating/updating customer'
+      message: 'An error occurred while creating/updating customer',
     });
   }
 });

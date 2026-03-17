@@ -15,9 +15,9 @@ router.use(authenticateToken);
 const transformTestsToProtocolFormat = (tests) => {
   if (!tests || !Array.isArray(tests)) return [];
 
-  return tests.map(test => ({
+  return tests.map((test) => ({
     type: test.name || test.type || '',
-    count: Number(test.quantity ?? test.count ?? 0)
+    count: Number(test.quantity ?? test.count ?? 0),
   }));
 };
 
@@ -37,10 +37,10 @@ const transformToProtocolFormat = (test) => ({
   arbetsplatsNumber: test.workplace_number || '',
   arbetsplatsAddress: test.address || '',
   kundName: test.customer_name || '',
-  provningType: test.sampling_type || '',  // 'factory' or 'construction'
-  testingType: transformTestsToProtocolFormat(test.tests),  // Transformed to { type, count } format
+  provningType: test.sampling_type || '', // 'factory' or 'construction'
+  testingType: transformTestsToProtocolFormat(test.tests), // Transformed to { type, count } format
   extraInfo: test.comment || '',
-  provtagningsdatum: test.date,            // Date string YYYY-MM-DD
+  provtagningsdatum: test.date, // Date string YYYY-MM-DD
   startTime: test.start_time,
   endTime: test.end_time,
   location: test.location || '',
@@ -49,7 +49,7 @@ const transformToProtocolFormat = (test) => ({
   createdAt: test.createdAt,
   updatedAt: test.updatedAt,
   cancelledBy: test.cancelled_by,
-  cancelledAt: test.cancelled_at
+  cancelledAt: test.cancelled_at,
 });
 
 /**
@@ -101,10 +101,7 @@ router.get('/', async (req, res) => {
 
     const scheduledTests = await prisma.samplerBooking.findMany({
       where,
-      orderBy: [
-        { date: 'asc' },
-        { start_time: 'asc' }
-      ]
+      orderBy: [{ date: 'asc' }, { start_time: 'asc' }],
     });
 
     // Transform to protocol-compatible format
@@ -113,13 +110,13 @@ router.get('/', async (req, res) => {
     return res.json({
       success: true,
       data: { scheduledTests: formattedTests },
-      count: formattedTests.length
+      count: formattedTests.length,
     });
   } catch (error) {
     console.error('Get scheduled tests error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching scheduled tests'
+      message: 'An error occurred while fetching scheduled tests',
     });
   }
 });
@@ -136,7 +133,7 @@ router.get('/today', async (req, res) => {
 
     const where = {
       date: today,
-      status: 'active'
+      status: 'active',
     };
 
     // Non-admin users can only see their own scheduled tests
@@ -146,7 +143,7 @@ router.get('/today', async (req, res) => {
 
     const scheduledTests = await prisma.samplerBooking.findMany({
       where,
-      orderBy: { start_time: 'asc' }
+      orderBy: { start_time: 'asc' },
     });
 
     // Transform to protocol-compatible format
@@ -155,13 +152,13 @@ router.get('/today', async (req, res) => {
     return res.json({
       success: true,
       data: { scheduledTests: formattedTests },
-      count: formattedTests.length
+      count: formattedTests.length,
     });
   } catch (error) {
     console.error('Get today scheduled tests error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching today\'s scheduled tests'
+      message: "An error occurred while fetching today's scheduled tests",
     });
   }
 });
@@ -182,9 +179,9 @@ router.get('/week', async (req, res) => {
     const where = {
       date: {
         gte: startOfWeek,
-        lte: endOfWeek
+        lte: endOfWeek,
       },
-      status: 'active'
+      status: 'active',
     };
 
     // Non-admin users can only see their own scheduled tests
@@ -194,10 +191,7 @@ router.get('/week', async (req, res) => {
 
     const scheduledTests = await prisma.samplerBooking.findMany({
       where,
-      orderBy: [
-        { date: 'asc' },
-        { start_time: 'asc' }
-      ]
+      orderBy: [{ date: 'asc' }, { start_time: 'asc' }],
     });
 
     // Transform to protocol-compatible format
@@ -216,15 +210,15 @@ router.get('/week', async (req, res) => {
       success: true,
       data: {
         scheduledTests: formattedTests,
-        groupedByDate
+        groupedByDate,
       },
-      count: formattedTests.length
+      count: formattedTests.length,
     });
   } catch (error) {
     console.error('Get week scheduled tests error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching week\'s scheduled tests'
+      message: "An error occurred while fetching week's scheduled tests",
     });
   }
 });
@@ -240,13 +234,13 @@ router.get('/:id', async (req, res) => {
     const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(req.user.user_role);
 
     const scheduledTest = await prisma.samplerBooking.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!scheduledTest) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Scheduled test not found'
+        message: 'Scheduled test not found',
       });
     }
 
@@ -254,7 +248,7 @@ router.get('/:id', async (req, res) => {
     if (!isAdmin && scheduledTest.sampler_name !== userName) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to view this scheduled test'
+        message: 'You do not have permission to view this scheduled test',
       });
     }
 
@@ -263,13 +257,13 @@ router.get('/:id', async (req, res) => {
 
     return res.json({
       success: true,
-      data: { scheduledTest: formattedTest }
+      data: { scheduledTest: formattedTest },
     });
   } catch (error) {
     console.error('Get scheduled test error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching scheduled test'
+      message: 'An error occurred while fetching scheduled test',
     });
   }
 });

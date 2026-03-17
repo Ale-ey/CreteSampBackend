@@ -1,5 +1,8 @@
 const express = require('express');
-const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
+const {
+  authenticateToken,
+  requireRole,
+} = require('../middleware/auth.middleware');
 const bcrypt = require('bcryptjs');
 const prisma = require('../config/database');
 
@@ -32,23 +35,61 @@ router.get('/', requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
         phone: true,
         kundNummer: true,
         image: true,
-        createdAt: true
+        createdAt: true,
       },
       orderBy: {
-        createdAt: 'desc'
-      }
+        createdAt: 'desc',
+      },
     });
 
     return res.json({
       success: true,
       data: { users },
-      count: users.length
+      count: users.length,
     });
   } catch (error) {
     console.error('Get users error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching users'
+      message: 'An error occurred while fetching users',
+    });
+  }
+});
+
+/**
+ * GET /api/v1/users/team
+ * Get team members (non-customer users) - accessible by all authenticated users
+ */
+router.get('/team', async (req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+      where: {
+        user_role: { notIn: ['CUSTOMER', 'CYLINDER'] },
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        user_role: true,
+        isOnline: true,
+        lastSeen: true,
+        image: true,
+      },
+      orderBy: {
+        name: 'asc',
+      },
+    });
+
+    return res.json({
+      success: true,
+      data: { users },
+      count: users.length,
+    });
+  } catch (error) {
+    console.error('Get team members error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while fetching team members',
     });
   }
 });
@@ -66,7 +107,7 @@ router.get('/:id', async (req, res) => {
     if (!isAdmin && req.user.id !== id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to view this user'
+        message: 'You do not have permission to view this user',
       });
     }
 
@@ -84,26 +125,26 @@ router.get('/:id', async (req, res) => {
         kundNummer: true,
         image: true,
         information: true,
-        createdAt: true
-      }
+        createdAt: true,
+      },
     });
 
     if (!user) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'User not found'
+        message: 'User not found',
       });
     }
 
     return res.json({
       success: true,
-      data: { user }
+      data: { user },
     });
   } catch (error) {
     console.error('Get user error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching user'
+      message: 'An error occurred while fetching user',
     });
   }
 });
@@ -121,7 +162,7 @@ router.put('/:id', async (req, res) => {
     if (!isAdmin && req.user.id !== id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to update this user'
+        message: 'You do not have permission to update this user',
       });
     }
 
@@ -145,20 +186,20 @@ router.put('/:id', async (req, res) => {
         phone: true,
         kundNummer: true,
         image: true,
-        information: true
-      }
+        information: true,
+      },
     });
 
     return res.json({
       success: true,
       message: 'Profile updated successfully',
-      data: { user }
+      data: { user },
     });
   } catch (error) {
     console.error('Update user error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while updating user'
+      message: 'An error occurred while updating user',
     });
   }
 });
@@ -176,27 +217,27 @@ router.put('/:id/password', async (req, res) => {
     if (req.user.id !== id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You can only change your own password'
+        message: 'You can only change your own password',
       });
     }
 
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
         error: 'Validation error',
-        message: 'Current password and new password are required'
+        message: 'Current password and new password are required',
       });
     }
 
     if (newPassword.length < 6) {
       return res.status(400).json({
         error: 'Validation error',
-        message: 'New password must be at least 6 characters long'
+        message: 'New password must be at least 6 characters long',
       });
     }
 
     // Get user with password
     const user = await prisma.user.findUnique({
-      where: { id }
+      where: { id },
     });
 
     // Verify current password
@@ -204,7 +245,7 @@ router.put('/:id/password', async (req, res) => {
     if (!passwordMatch) {
       return res.status(401).json({
         error: 'Invalid password',
-        message: 'Current password is incorrect'
+        message: 'Current password is incorrect',
       });
     }
 
@@ -214,18 +255,18 @@ router.put('/:id/password', async (req, res) => {
     // Update password
     await prisma.user.update({
       where: { id },
-      data: { password: hashedPassword }
+      data: { password: hashedPassword },
     });
 
     return res.json({
       success: true,
-      message: 'Password changed successfully'
+      message: 'Password changed successfully',
     });
   } catch (error) {
     console.error('Change password error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while changing password'
+      message: 'An error occurred while changing password',
     });
   }
 });
@@ -243,28 +284,28 @@ router.get('/:id/bookings', async (req, res) => {
     if (!isAdmin && req.user.id !== id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You do not have permission to view these bookings'
+        message: 'You do not have permission to view these bookings',
       });
     }
 
     const bookings = await prisma.booking.findMany({
       where: { testerId: id },
       orderBy: {
-        startTime: 'desc'
+        startTime: 'desc',
       },
-      take: 50
+      take: 50,
     });
 
     return res.json({
       success: true,
       data: { bookings },
-      count: bookings.length
+      count: bookings.length,
     });
   } catch (error) {
     console.error('Get user bookings error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while fetching bookings'
+      message: 'An error occurred while fetching bookings',
     });
   }
 });
@@ -282,36 +323,36 @@ router.delete('/:id', async (req, res) => {
     if (!isAdmin && req.user.id !== id) {
       return res.status(403).json({
         error: 'Forbidden',
-        message: 'You can only delete your own account'
+        message: 'You can only delete your own account',
       });
     }
 
     // Check if user exists
     const user = await prisma.user.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!user) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'User not found'
+        message: 'User not found',
       });
     }
 
     // Delete the user
     await prisma.user.delete({
-      where: { id }
+      where: { id },
     });
 
     return res.json({
       success: true,
-      message: 'Account deleted successfully'
+      message: 'Account deleted successfully',
     });
   } catch (error) {
     console.error('Delete user error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'An error occurred while deleting account'
+      message: 'An error occurred while deleting account',
     });
   }
 });

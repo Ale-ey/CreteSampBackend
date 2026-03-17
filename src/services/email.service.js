@@ -5,7 +5,9 @@ const apiKey = process.env.SENDGRID_API_KEY;
 if (apiKey) {
   sgMail.setApiKey(apiKey);
 } else {
-  console.warn('SENDGRID_API_KEY is not defined. Email features will not work.');
+  console.warn(
+    'SENDGRID_API_KEY is not defined. Email features will not work.'
+  );
 }
 
 /**

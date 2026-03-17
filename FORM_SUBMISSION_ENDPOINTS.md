@@ -7,12 +7,14 @@ This document lists **ALL** endpoints required for complete form submission func
 ### 1. Customer Management
 
 #### Get Customer by Arbetsplats Number
+
 ```http
 GET /api/v1/customers/arbetsplats/:arbetsplatsnummer
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -30,6 +32,7 @@ Authorization: Bearer {accessToken}
 ```
 
 #### Create/Update Customer by Arbetsplats
+
 ```http
 POST /api/v1/customers/arbetsplats/:arbetsplatsnummer
 Authorization: Bearer {accessToken}
@@ -44,6 +47,7 @@ Content-Type: application/json
 ```
 
 #### Search Customer (Multiple Methods)
+
 ```http
 GET /api/v1/customers/search?littroNumber=L123
 GET /api/v1/customers/search?arbetsplatsNumber=ARB001
@@ -57,12 +61,14 @@ Authorization: Bearer {accessToken}
 ### 2. Email Address Management
 
 #### Get All Email Addresses
+
 ```http
 GET /api/v1/emails
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -82,6 +88,7 @@ Authorization: Bearer {accessToken}
 ```
 
 #### Add New Email Address
+
 ```http
 POST /api/v1/emails
 Authorization: Bearer {accessToken}
@@ -94,6 +101,7 @@ Content-Type: application/json
 ```
 
 #### Update Email Address
+
 ```http
 PUT /api/v1/emails/:id
 Authorization: Bearer {accessToken}
@@ -106,6 +114,7 @@ Content-Type: application/json
 ```
 
 #### Delete Email Address
+
 ```http
 DELETE /api/v1/emails/:id
 Authorization: Bearer {accessToken}
@@ -116,12 +125,14 @@ Authorization: Bearer {accessToken}
 ### 3. Product Management
 
 #### Get All Products
+
 ```http
 GET /api/v1/products
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -140,6 +151,7 @@ Authorization: Bearer {accessToken}
 ```
 
 #### Add New Product
+
 ```http
 POST /api/v1/products
 Authorization: Bearer {accessToken}
@@ -151,6 +163,7 @@ Content-Type: application/json
 ```
 
 #### Update Product
+
 ```http
 PUT /api/v1/products/:id
 Authorization: Bearer {accessToken}
@@ -162,6 +175,7 @@ Content-Type: application/json
 ```
 
 #### Delete Product
+
 ```http
 DELETE /api/v1/products/:id
 Authorization: Bearer {accessToken}
@@ -172,12 +186,14 @@ Authorization: Bearer {accessToken}
 ### 4. Recipient Management (SMS)
 
 #### Get All Recipients
+
 ```http
 GET /api/v1/recipients
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -198,6 +214,7 @@ Authorization: Bearer {accessToken}
 ```
 
 #### Add New Recipient
+
 ```http
 POST /api/v1/recipients
 Authorization: Bearer {accessToken}
@@ -211,6 +228,7 @@ Content-Type: application/json
 ```
 
 #### Update Recipient
+
 ```http
 PATCH /api/v1/recipients/:id
 Authorization: Bearer {accessToken}
@@ -224,6 +242,7 @@ Content-Type: application/json
 ```
 
 #### Delete Recipient
+
 ```http
 DELETE /api/v1/recipients/:id
 Authorization: Bearer {accessToken}
@@ -234,12 +253,14 @@ Authorization: Bearer {accessToken}
 ### 5. Order Validation
 
 #### Check if Order Number Exists
+
 ```http
 GET /api/v1/orders/check-exists?orderNumber=ORD123
 Authorization: Bearer {accessToken}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -259,6 +280,7 @@ Authorization: Bearer {accessToken}
 ### 6. Protocol Submission
 
 #### Submit Complete Protocol
+
 ```http
 POST /api/v1/protocol-submission
 Authorization: Bearer {accessToken}
@@ -324,6 +346,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -341,6 +364,7 @@ Content-Type: application/json
 ```
 
 #### Save as Draft
+
 ```http
 POST /api/v1/protocol-submission/draft
 Authorization: Bearer {accessToken}
@@ -358,58 +382,72 @@ Content-Type: application/json
 ## Complete Form Submission Workflow
 
 ### Step 1: Initialize Form
+
 1. Get user info: `GET /auth/me`
 2. Load products: `GET /products`
 3. Load email addresses: `GET /emails`
 4. Load recipients: `GET /recipients`
 
 ### Step 2: Customer Lookup
+
 ```javascript
 // Search by arbetsplats number
 const response = await fetch('/api/v1/customers/arbetsplats/ARB001', {
-  headers: { 'Authorization': `Bearer ${token}` }
+  headers: { Authorization: `Bearer ${token}` },
 });
 
 // Or search by littro/kunde number
-const searchResponse = await fetch('/api/v1/customers/search?littroNumber=L123', {
-  headers: { 'Authorization': `Bearer ${token}` }
-});
+const searchResponse = await fetch(
+  '/api/v1/customers/search?littroNumber=L123',
+  {
+    headers: { Authorization: `Bearer ${token}` },
+  }
+);
 ```
 
 ### Step 3: Validate Order Number
+
 ```javascript
-const orderCheck = await fetch('/api/v1/orders/check-exists?orderNumber=ORD123', {
-  headers: { 'Authorization': `Bearer ${token}` }
-});
+const orderCheck = await fetch(
+  '/api/v1/orders/check-exists?orderNumber=ORD123',
+  {
+    headers: { Authorization: `Bearer ${token}` },
+  }
+);
 
 const { exists, isDraft } = await orderCheck.json();
 // Handle accordingly (show overwrite dialog, etc.)
 ```
 
 ### Step 4: Fill Form Data
+
 - User enters all protocol information
 - Adds lass data (multiple lasses)
 - Adds signature
 - Uploads images (optional)
 
 ### Step 5: Submit Protocol
+
 ```javascript
 const result = await fetch('/api/v1/protocol-submission', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json'
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
   },
   body: JSON.stringify({
-    formData: { /* complete form data */ },
+    formData: {
+      /* complete form data */
+    },
     signatureData: signatureBase64,
     imageFiles: imageArray,
-    bookingId: bookingId // if from booking
-  })
+    bookingId: bookingId, // if from booking
+  }),
 });
 ```
 
 ### Step 6: Handle Response
+
 - Success: PDF generated, email sent, booking updated
 - Error: Display error, allow retry
 
@@ -429,7 +467,7 @@ class FormSubmissionService {
     const [products, emails, recipients] = await Promise.all([
       this.get('/products'),
       this.get('/emails'),
-      this.get('/recipients')
+      this.get('/recipients'),
     ]);
 
     return { products, emails, recipients };
@@ -448,7 +486,7 @@ class FormSubmissionService {
       formData,
       signatureData: signature,
       imageFiles: images,
-      bookingId
+      bookingId,
     });
   }
 
@@ -458,7 +496,7 @@ class FormSubmissionService {
 
   async get(endpoint) {
     const response = await fetch(`${this.apiUrl}${endpoint}`, {
-      headers: { 'Authorization': `Bearer ${this.token}` }
+      headers: { Authorization: `Bearer ${this.token}` },
     });
     return response.json();
   }
@@ -467,10 +505,10 @@ class FormSubmissionService {
     const response = await fetch(`${this.apiUrl}${endpoint}`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.token}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${this.token}`,
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
     });
     return response.json();
   }
@@ -481,26 +519,26 @@ class FormSubmissionService {
 
 ## All Endpoints Summary
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/customers/search` | GET | Search customer by various criteria |
-| `/customers/arbetsplats/:id` | GET | Get customer by arbetsplats |
-| `/customers/arbetsplats/:id` | POST | Create/update customer |
-| `/emails` | GET | List all email addresses |
-| `/emails` | POST | Add new email address |
-| `/emails/:id` | PUT | Update email address |
-| `/emails/:id` | DELETE | Delete email address |
-| `/products` | GET | List all products |
-| `/products` | POST | Add new product |
-| `/products/:id` | PUT | Update product |
-| `/products/:id` | DELETE | Delete product |
-| `/recipients` | GET | List all recipients |
-| `/recipients` | POST | Add new recipient |
-| `/recipients/:id` | PATCH | Update recipient |
-| `/recipients/:id` | DELETE | Delete recipient |
-| `/orders/check-exists` | GET | Check if order exists |
-| `/protocol-submission` | POST | Submit complete protocol |
-| `/protocol-submission/draft` | POST | Save as draft |
+| Endpoint                     | Method | Purpose                             |
+| ---------------------------- | ------ | ----------------------------------- |
+| `/customers/search`          | GET    | Search customer by various criteria |
+| `/customers/arbetsplats/:id` | GET    | Get customer by arbetsplats         |
+| `/customers/arbetsplats/:id` | POST   | Create/update customer              |
+| `/emails`                    | GET    | List all email addresses            |
+| `/emails`                    | POST   | Add new email address               |
+| `/emails/:id`                | PUT    | Update email address                |
+| `/emails/:id`                | DELETE | Delete email address                |
+| `/products`                  | GET    | List all products                   |
+| `/products`                  | POST   | Add new product                     |
+| `/products/:id`              | PUT    | Update product                      |
+| `/products/:id`              | DELETE | Delete product                      |
+| `/recipients`                | GET    | List all recipients                 |
+| `/recipients`                | POST   | Add new recipient                   |
+| `/recipients/:id`            | PATCH  | Update recipient                    |
+| `/recipients/:id`            | DELETE | Delete recipient                    |
+| `/orders/check-exists`       | GET    | Check if order exists               |
+| `/protocol-submission`       | POST   | Submit complete protocol            |
+| `/protocol-submission/draft` | POST   | Save as draft                       |
 
 ---
 

@@ -1,5 +1,8 @@
 const express = require('express');
-const { authenticateToken, requireRole } = require('../middleware/auth.middleware');
+const {
+  authenticateToken,
+  requireRole,
+} = require('../middleware/auth.middleware');
 const crypto = require('crypto');
 const prisma = require('../config/database');
 
@@ -20,13 +23,13 @@ router.get('/', async (req, res) => {
     return res.json({
       success: true,
       data: { emails },
-      count: emails.length
+      count: emails.length,
     });
   } catch (error) {
     console.error('Get emails error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'Failed to fetch emails'
+      message: 'Failed to fetch emails',
     });
   }
 });
@@ -35,51 +38,55 @@ router.get('/', async (req, res) => {
  * POST /api/v1/emails
  * Create new email address
  */
-router.post('/', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const { email, description } = req.body;
+router.post(
+  '/',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const { email, description } = req.body;
 
-    if (!email) {
-      return res.status(400).json({
-        error: 'Validation error',
-        message: 'Email is required'
+      if (!email) {
+        return res.status(400).json({
+          error: 'Validation error',
+          message: 'Email is required',
+        });
+      }
+
+      // Check if email already exists
+      const existingEmail = await prisma.emailAddress.findUnique({
+        where: { email },
+      });
+
+      if (existingEmail) {
+        return res.status(400).json({
+          error: 'Email already exists',
+          message: 'An email address with this value already exists',
+        });
+      }
+
+      const newEmail = await prisma.emailAddress.create({
+        data: {
+          id: crypto.randomUUID(),
+          email,
+          description: description || '',
+          updatedAt: new Date(),
+        },
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Email address created successfully',
+        data: { email: newEmail },
+      });
+    } catch (error) {
+      console.error('Create email error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'Failed to create email',
       });
     }
-
-    // Check if email already exists
-    const existingEmail = await prisma.emailAddress.findUnique({
-      where: { email },
-    });
-
-    if (existingEmail) {
-      return res.status(400).json({
-        error: 'Email already exists',
-        message: 'An email address with this value already exists'
-      });
-    }
-
-    const newEmail = await prisma.emailAddress.create({
-      data: {
-        id: crypto.randomUUID(),
-        email,
-        description: description || '',
-        updatedAt: new Date(),
-      },
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: 'Email address created successfully',
-      data: { email: newEmail }
-    });
-  } catch (error) {
-    console.error('Create email error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'Failed to create email'
-    });
   }
-});
+);
 
 /**
  * GET /api/v1/emails/:id
@@ -96,19 +103,19 @@ router.get('/:id', async (req, res) => {
     if (!email) {
       return res.status(404).json({
         error: 'Not found',
-        message: 'Email address not found'
+        message: 'Email address not found',
       });
     }
 
     return res.json({
       success: true,
-      data: { email }
+      data: { email },
     });
   } catch (error) {
     console.error('Get email error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'Failed to fetch email'
+      message: 'Failed to fetch email',
     });
   }
 });
@@ -117,56 +124,60 @@ router.get('/:id', async (req, res) => {
  * PUT /api/v1/emails/:id
  * Update email address
  */
-router.put('/:id', requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'), async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { email, description } = req.body;
+router.put(
+  '/:id',
+  requireRole('ADMIN', 'SUPER_ADMIN', 'TESTER'),
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { email, description } = req.body;
 
-    if (!email) {
-      return res.status(400).json({
-        error: 'Validation error',
-        message: 'Email is required'
-      });
-    }
+      if (!email) {
+        return res.status(400).json({
+          error: 'Validation error',
+          message: 'Email is required',
+        });
+      }
 
-    // Check if new email already exists (excluding current record)
-    const existingEmail = await prisma.emailAddress.findFirst({
-      where: {
-        email,
-        NOT: {
-          id,
+      // Check if new email already exists (excluding current record)
+      const existingEmail = await prisma.emailAddress.findFirst({
+        where: {
+          email,
+          NOT: {
+            id,
+          },
         },
-      },
-    });
+      });
 
-    if (existingEmail) {
-      return res.status(400).json({
-        error: 'Email already exists',
-        message: 'An email address with this value already exists'
+      if (existingEmail) {
+        return res.status(400).json({
+          error: 'Email already exists',
+          message: 'An email address with this value already exists',
+        });
+      }
+
+      const updatedEmail = await prisma.emailAddress.update({
+        where: { id },
+        data: {
+          email,
+          description: description || '',
+        },
+      });
+
+      return res.json({
+        success: true,
+        message: 'Email address updated successfully',
+        data: { email: updatedEmail },
+      });
+    } catch (error) {
+      console.error('Update email error:', error);
+      return res.status(500).json({
+        error: 'Internal server error',
+        message: 'Failed to update email',
       });
     }
-
-    const updatedEmail = await prisma.emailAddress.update({
-      where: { id },
-      data: {
-        email,
-        description: description || '',
-      },
-    });
-
-    return res.json({
-      success: true,
-      message: 'Email address updated successfully',
-      data: { email: updatedEmail }
-    });
-  } catch (error) {
-    console.error('Update email error:', error);
-    return res.status(500).json({
-      error: 'Internal server error',
-      message: 'Failed to update email'
-    });
   }
-});
+);
 
 /**
  * DELETE /api/v1/emails/:id
@@ -182,13 +193,13 @@ router.delete('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
 
     return res.json({
       success: true,
-      message: 'Email address deleted successfully'
+      message: 'Email address deleted successfully',
     });
   } catch (error) {
     console.error('Delete email error:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: 'Failed to delete email'
+      message: 'Failed to delete email',
     });
   }
 });

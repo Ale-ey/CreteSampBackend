@@ -4,22 +4,18 @@ const jwt = require('jsonwebtoken');
  * Generate access token
  */
 const generateAccessToken = (userId, email) => {
-  return jwt.sign(
-    { userId, email },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
-  );
+  return jwt.sign({ userId, email }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  });
 };
 
 /**
  * Generate refresh token
  */
 const generateRefreshToken = (userId) => {
-  return jwt.sign(
-    { userId },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '30d' }
-  );
+  return jwt.sign({ userId }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '30d',
+  });
 };
 
 /**
@@ -39,7 +35,7 @@ const verifyToken = (token) => {
 const generateTokens = (userId, email) => {
   return {
     accessToken: generateAccessToken(userId, email),
-    refreshToken: generateRefreshToken(userId)
+    refreshToken: generateRefreshToken(userId),
   };
 };
 
@@ -47,5 +43,5 @@ module.exports = {
   generateAccessToken,
   generateRefreshToken,
   verifyToken,
-  generateTokens
+  generateTokens,
 };

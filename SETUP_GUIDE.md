@@ -5,6 +5,7 @@ This guide will walk you through setting up the Mobile API for the Digital Provp
 ## Prerequisites
 
 Before you begin, ensure you have:
+
 - Node.js 18.x or higher installed
 - Access to the PostgreSQL database (same as main application)
 - npm or yarn package manager
@@ -24,6 +25,7 @@ npm install
 ### Step 2: Configure Environment Variables
 
 1. Copy the example environment file:
+
 ```bash
 cp .env.example .env
 ```
@@ -88,6 +90,7 @@ npm run dev
 ```
 
 You should see output like:
+
 ```
 🚀 Mobile API server running on port 3001
 📱 API endpoint: http://localhost:3001/api/v1
@@ -104,6 +107,7 @@ curl http://localhost:3001/health
 ```
 
 Expected response:
+
 ```json
 {
   "status": "ok",
@@ -126,6 +130,7 @@ curl -X POST http://localhost:3001/api/v1/auth/login \
 ```
 
 If successful, you'll receive:
+
 ```json
 {
   "success": true,
@@ -163,6 +168,7 @@ PORT=3002
 **Error**: `Can't reach database server`
 
 **Solution**: Verify your DATABASE_URL is correct:
+
 1. Check the connection string format
 2. Ensure the database is running
 3. Test connection from main application first
@@ -179,6 +185,7 @@ PORT=3002
 **Error**: `Cannot find module '@prisma/client'`
 
 **Solution**:
+
 ```bash
 # From your main project root
 npx prisma generate
@@ -200,18 +207,21 @@ npm install
 
 1. Create a request: POST `{{baseUrl}}/auth/login`
 2. Set body (JSON):
+
 ```json
 {
   "email": "user@example.com",
   "password": "password123"
 }
 ```
+
 3. In Tests tab, add:
+
 ```javascript
 if (pm.response.code === 200) {
-    const response = pm.response.json();
-    pm.environment.set("accessToken", response.data.accessToken);
-    pm.environment.set("refreshToken", response.data.refreshToken);
+  const response = pm.response.json();
+  pm.environment.set('accessToken', response.data.accessToken);
+  pm.environment.set('refreshToken', response.data.refreshToken);
 }
 ```
 
@@ -264,6 +274,7 @@ CMD ["node", "src/server.js"]
 ```
 
 Build and run:
+
 ```bash
 docker build -t mobile-api .
 docker run -p 3001:3001 --env-file .env mobile-api
@@ -291,6 +302,7 @@ WantedBy=multi-user.target
 ```
 
 Enable and start:
+
 ```bash
 sudo systemctl enable mobile-api
 sudo systemctl start mobile-api
@@ -313,6 +325,7 @@ sudo systemctl start mobile-api
 ## Monitoring
 
 ### Check API Status
+
 ```bash
 # Health check
 curl http://localhost:3001/health
@@ -330,6 +343,7 @@ tail -f logs/api.log
 ### Performance Monitoring
 
 Consider integrating:
+
 - New Relic
 - DataDog
 - Application Insights
@@ -346,6 +360,7 @@ Consider integrating:
 ## Support
 
 If you encounter issues:
+
 1. Check the logs: `pm2 logs mobile-api` or check console output
 2. Verify environment variables are set correctly
 3. Ensure database is accessible

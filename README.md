@@ -32,21 +32,25 @@ A RESTful API server built with Node.js and Express for the Digital Provprotokol
 ## Installation
 
 1. Navigate to the mobile-api directory:
+
 ```bash
 cd mobile-api
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Set up environment variables:
+
 ```bash
 cp .env.example .env
 ```
 
 4. Edit the `.env` file with your configuration:
+
 ```env
 # Server Configuration
 PORT=3001
@@ -67,6 +71,7 @@ ALLOWED_ORIGINS="http://localhost:3000,https://yourmobileapp.com"
 ```
 
 5. Generate Prisma Client (if not already done):
+
 ```bash
 npx prisma generate
 ```
@@ -74,11 +79,13 @@ npx prisma generate
 ## Running the Server
 
 ### Development Mode
+
 ```bash
 npm run dev
 ```
 
 ### Production Mode
+
 ```bash
 npm start
 ```
@@ -88,11 +95,13 @@ The server will start on `http://localhost:3001` (or the port specified in your 
 ## API Endpoints
 
 ### Base URL
+
 ```
 http://localhost:3001/api/v1
 ```
 
 ### Health Check
+
 ```
 GET /health
 ```
@@ -100,6 +109,7 @@ GET /health
 ### Authentication Endpoints
 
 #### Login
+
 ```http
 POST /api/v1/auth/login
 Content-Type: application/json
@@ -111,6 +121,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -130,6 +141,7 @@ Content-Type: application/json
 ```
 
 #### Register (Customer)
+
 ```http
 POST /api/v1/auth/register
 Content-Type: application/json
@@ -144,6 +156,7 @@ Content-Type: application/json
 ```
 
 #### Refresh Token
+
 ```http
 POST /api/v1/auth/refresh
 Content-Type: application/json
@@ -154,12 +167,14 @@ Content-Type: application/json
 ```
 
 #### Get Current User
+
 ```http
 GET /api/v1/auth/me
 Authorization: Bearer {accessToken}
 ```
 
 #### Logout
+
 ```http
 POST /api/v1/auth/logout
 Authorization: Bearer {accessToken}
@@ -168,6 +183,7 @@ Authorization: Bearer {accessToken}
 ### Booking Endpoints
 
 #### Get All Bookings
+
 ```http
 GET /api/v1/bookings
 Authorization: Bearer {accessToken}
@@ -179,12 +195,14 @@ Query Parameters:
 ```
 
 #### Get Booking by ID
+
 ```http
 GET /api/v1/bookings/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Create Booking
+
 ```http
 POST /api/v1/bookings
 Authorization: Bearer {accessToken}
@@ -203,12 +221,14 @@ Content-Type: application/json
 ```
 
 #### Update Booking
+
 ```http
 PUT /api/v1/bookings/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Update Booking Status
+
 ```http
 PATCH /api/v1/bookings/:id/status
 Authorization: Bearer {accessToken}
@@ -220,6 +240,7 @@ Content-Type: application/json
 ```
 
 #### Delete Booking
+
 ```http
 DELETE /api/v1/bookings/:id
 Authorization: Bearer {accessToken}
@@ -228,6 +249,7 @@ Authorization: Bearer {accessToken}
 ### Protocol Endpoints
 
 #### Get All Protocols
+
 ```http
 GET /api/v1/protocols
 Authorization: Bearer {accessToken}
@@ -243,30 +265,35 @@ Query Parameters:
 ```
 
 #### Get Protocol by ID
+
 ```http
 GET /api/v1/protocols/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Search Protocols
+
 ```http
 GET /api/v1/protocols/search/:query
 Authorization: Bearer {accessToken}
 ```
 
 #### Create Protocol
+
 ```http
 POST /api/v1/protocols
 Authorization: Bearer {accessToken}
 ```
 
 #### Update Protocol
+
 ```http
 PUT /api/v1/protocols/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Delete Protocol (Soft Delete)
+
 ```http
 DELETE /api/v1/protocols/:id
 Authorization: Bearer {accessToken}
@@ -275,24 +302,28 @@ Authorization: Bearer {accessToken}
 ### Customer Endpoints
 
 #### Get All Customers
+
 ```http
 GET /api/v1/customers
 Authorization: Bearer {accessToken}
 ```
 
 #### Get Customer by kundNummer
+
 ```http
 GET /api/v1/customers/:kundNummer
 Authorization: Bearer {accessToken}
 ```
 
 #### Get Customer Protocols
+
 ```http
 GET /api/v1/customers/:kundNummer/protocols
 Authorization: Bearer {accessToken}
 ```
 
 #### Get Customer Events
+
 ```http
 GET /api/v1/customers/:kundNummer/events
 Authorization: Bearer {accessToken}
@@ -301,6 +332,7 @@ Authorization: Bearer {accessToken}
 ### User Endpoints
 
 #### Get All Users (Admin)
+
 ```http
 GET /api/v1/users
 Authorization: Bearer {accessToken}
@@ -311,12 +343,14 @@ Query Parameters:
 ```
 
 #### Get User by ID
+
 ```http
 GET /api/v1/users/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Update User Profile
+
 ```http
 PUT /api/v1/users/:id
 Authorization: Bearer {accessToken}
@@ -329,6 +363,7 @@ Content-Type: application/json
 ```
 
 #### Change Password
+
 ```http
 PUT /api/v1/users/:id/password
 Authorization: Bearer {accessToken}
@@ -341,6 +376,7 @@ Content-Type: application/json
 ```
 
 #### Get User Bookings
+
 ```http
 GET /api/v1/users/:id/bookings
 Authorization: Bearer {accessToken}
@@ -349,6 +385,7 @@ Authorization: Bearer {accessToken}
 ### Notification Endpoints
 
 #### Get Notifications
+
 ```http
 GET /api/v1/notifications
 Authorization: Bearer {accessToken}
@@ -360,24 +397,28 @@ Query Parameters:
 ```
 
 #### Get Unread Count
+
 ```http
 GET /api/v1/notifications/unread-count
 Authorization: Bearer {accessToken}
 ```
 
 #### Mark as Read
+
 ```http
 PATCH /api/v1/notifications/:id/read
 Authorization: Bearer {accessToken}
 ```
 
 #### Mark All as Read
+
 ```http
 POST /api/v1/notifications/mark-all-read
 Authorization: Bearer {accessToken}
 ```
 
 #### Delete Notification
+
 ```http
 DELETE /api/v1/notifications/:id
 Authorization: Bearer {accessToken}
@@ -386,6 +427,7 @@ Authorization: Bearer {accessToken}
 ### Cylinder Endpoints
 
 #### Get All Cylinders
+
 ```http
 GET /api/v1/cylinders
 Authorization: Bearer {accessToken}
@@ -398,24 +440,28 @@ Query Parameters:
 ```
 
 #### Get Cylinder by ID
+
 ```http
 GET /api/v1/cylinders/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Create Cylinder
+
 ```http
 POST /api/v1/cylinders
 Authorization: Bearer {accessToken}
 ```
 
 #### Update Cylinder
+
 ```http
 PUT /api/v1/cylinders/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Delete Cylinder
+
 ```http
 DELETE /api/v1/cylinders/:id
 Authorization: Bearer {accessToken}
@@ -424,6 +470,7 @@ Authorization: Bearer {accessToken}
 ### Event Endpoints
 
 #### Get All Events
+
 ```http
 GET /api/v1/events
 Authorization: Bearer {accessToken}
@@ -437,24 +484,28 @@ Query Parameters:
 ```
 
 #### Get Event by ID
+
 ```http
 GET /api/v1/events/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Create Event
+
 ```http
 POST /api/v1/events
 Authorization: Bearer {accessToken}
 ```
 
 #### Update Event
+
 ```http
 PUT /api/v1/events/:id
 Authorization: Bearer {accessToken}
 ```
 
 #### Delete Event
+
 ```http
 DELETE /api/v1/events/:id
 Authorization: Bearer {accessToken}
@@ -465,6 +516,7 @@ Authorization: Bearer {accessToken}
 All endpoints (except `/health`, `/api/v1/auth/login`, and `/api/v1/auth/register`) require authentication.
 
 Include the JWT token in the Authorization header:
+
 ```
 Authorization: Bearer {your_jwt_token}
 ```
@@ -483,6 +535,7 @@ Different endpoints require different roles:
 ## Error Responses
 
 All errors follow this format:
+
 ```json
 {
   "error": "Error type",
@@ -491,6 +544,7 @@ All errors follow this format:
 ```
 
 Common HTTP status codes:
+
 - `200`: Success
 - `201`: Created
 - `400`: Bad Request (validation error)
@@ -516,6 +570,7 @@ The API is rate-limited to 100 requests per 15 minutes per IP address.
 ## Development
 
 ### Project Structure
+
 ```
 mobile-api/
 ├── src/
@@ -543,6 +598,7 @@ mobile-api/
 ## Deployment
 
 ### Using PM2 (Recommended for Production)
+
 ```bash
 npm install -g pm2
 pm2 start src/server.js --name mobile-api
@@ -551,7 +607,9 @@ pm2 startup
 ```
 
 ### Using Docker
+
 Create a `Dockerfile`:
+
 ```dockerfile
 FROM node:18-alpine
 WORKDIR /app
@@ -563,6 +621,7 @@ CMD ["node", "src/server.js"]
 ```
 
 Build and run:
+
 ```bash
 docker build -t mobile-api .
 docker run -p 3001:3001 --env-file .env mobile-api
@@ -571,12 +630,14 @@ docker run -p 3001:3001 --env-file .env mobile-api
 ## Testing
 
 Test the API with tools like:
+
 - Postman
 - Insomnia
 - curl
 - Thunder Client (VS Code extension)
 
 Example curl request:
+
 ```bash
 curl -X POST http://localhost:3001/api/v1/auth/login \
   -H "Content-Type: application/json" \
