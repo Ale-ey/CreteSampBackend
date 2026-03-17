@@ -88,6 +88,46 @@ router.get('/', async (req, res) => {
 });
 
 /**
+ * GET /api/v1/protocols/stats
+ * Get protocol and booking counts for dashboard
+ */
+router.get('/stats', async (req, res) => {
+  try {
+    const nonDraftFilter = {
+      OR: [{ status: { not: 'DRAFT' } }, { status: null }],
+      deleted: false,
+    };
+
+    const [totalProtocols, draftCount, pendingBookings] = await Promise.all([
+      prisma.provProtokoll.count({ where: nonDraftFilter }),
+      prisma.provProtokoll.count({
+        where: { status: 'DRAFT', deleted: false },
+      }),
+      prisma.booking.count({
+        where: {
+          status: { in: ['CONFIRMED', 'PENDING'] },
+        },
+      }),
+    ]);
+
+    return res.json({
+      success: true,
+      data: {
+        totalProtocols,
+        draftCount,
+        pendingBookings,
+      },
+    });
+  } catch (error) {
+    console.error('Get protocol stats error:', error);
+    return res.status(500).json({
+      error: 'Internal server error',
+      message: 'An error occurred while fetching stats',
+    });
+  }
+});
+
+/**
  * GET /api/v1/protocols/:id
  * Get protocol by ID
  */
