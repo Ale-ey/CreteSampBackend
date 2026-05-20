@@ -1,4 +1,4 @@
-# Digital Provprotokoll Mobile API
+# HM API
 
 A RESTful API server built with Node.js and Express for the Digital Provprotokoll mobile application. This API provides JWT-based authentication and access to all core functionalities of the Digital Provprotokoll system.
 
@@ -31,10 +31,10 @@ A RESTful API server built with Node.js and Express for the Digital Provprotokol
 
 ## Installation
 
-1. Navigate to the mobile-api directory:
+1. Navigate to the hm-api directory:
 
 ```bash
-cd mobile-api
+cd hm-api
 ```
 
 2. Install dependencies:
@@ -572,7 +572,7 @@ The API is rate-limited to 100 requests per 15 minutes per IP address.
 ### Project Structure
 
 ```
-mobile-api/
+hm-api/
 ├── src/
 │   ├── middleware/
 │   │   └── auth.middleware.js
@@ -601,7 +601,7 @@ mobile-api/
 
 ```bash
 npm install -g pm2
-pm2 start src/server.js --name mobile-api
+pm2 start src/server.js --name hm-api
 pm2 save
 pm2 startup
 ```
@@ -623,8 +623,8 @@ CMD ["node", "src/server.js"]
 Build and run:
 
 ```bash
-docker build -t mobile-api .
-docker run -p 3001:3001 --env-file .env mobile-api
+docker build -t hm-api .
+docker run -p 3001:3001 --env-file .env hm-api
 ```
 
 ## Testing
@@ -651,3 +651,5 @@ For issues or questions, please contact the development team.
 ## License
 
 Private and confidential. All rights reserved.
+#   C r e t e S a m p B a c k e n d  
+ 
