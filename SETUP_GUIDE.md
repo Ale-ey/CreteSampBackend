@@ -15,10 +15,10 @@ Before you begin, ensure you have:
 
 ### Step 1: Install Dependencies
 
-Navigate to the mobile-api directory and install dependencies:
+Navigate to the hm-api directory and install dependencies:
 
 ```bash
-cd mobile-api
+cd hm-api
 npm install
 ```
 
@@ -178,7 +178,7 @@ PORT=3002
 
 **Error**: `JWT_SECRET is not defined`
 
-**Solution**: Ensure your `.env` file is in the mobile-api directory and JWT_SECRET is set.
+**Solution**: Ensure your `.env` file is in the hm-api directory and JWT_SECRET is set.
 
 ### Issue 4: Module Not Found
 
@@ -190,7 +190,7 @@ PORT=3002
 # From your main project root
 npx prisma generate
 
-# Then from mobile-api directory
+# Then from hm-api directory
 npm install
 ```
 
@@ -238,8 +238,8 @@ if (pm.response.code === 200) {
 npm install -g pm2
 
 # Start the API with PM2
-cd mobile-api
-pm2 start src/server.js --name mobile-api
+cd hm-api
+pm2 start src/server.js --name hm-api
 
 # Save PM2 configuration
 pm2 save
@@ -250,7 +250,7 @@ pm2 startup
 
 ### Option 2: Docker
 
-Create a Dockerfile in the mobile-api directory:
+Create a Dockerfile in the hm-api directory:
 
 ```dockerfile
 FROM node:18-alpine
@@ -276,13 +276,13 @@ CMD ["node", "src/server.js"]
 Build and run:
 
 ```bash
-docker build -t mobile-api .
-docker run -p 3001:3001 --env-file .env mobile-api
+docker build -t hm-api .
+docker run -p 3001:3001 --env-file .env hm-api
 ```
 
 ### Option 3: Systemd Service (Linux)
 
-Create `/etc/systemd/system/mobile-api.service`:
+Create `/etc/systemd/system/hm-api.service`:
 
 ```ini
 [Unit]
@@ -292,7 +292,7 @@ After=network.target
 [Service]
 Type=simple
 User=www-data
-WorkingDirectory=/path/to/mobile-api
+WorkingDirectory=/path/to/hm-api
 Environment=NODE_ENV=production
 ExecStart=/usr/bin/node src/server.js
 Restart=on-failure
@@ -304,8 +304,8 @@ WantedBy=multi-user.target
 Enable and start:
 
 ```bash
-sudo systemctl enable mobile-api
-sudo systemctl start mobile-api
+sudo systemctl enable hm-api
+sudo systemctl start hm-api
 ```
 
 ## Security Checklist for Production
@@ -334,7 +334,7 @@ curl http://localhost:3001/health
 pm2 status
 
 # View logs
-pm2 logs mobile-api
+pm2 logs hm-api
 
 # View real-time logs
 tail -f logs/api.log
@@ -361,7 +361,7 @@ Consider integrating:
 
 If you encounter issues:
 
-1. Check the logs: `pm2 logs mobile-api` or check console output
+1. Check the logs: `pm2 logs hm-api` or check console output
 2. Verify environment variables are set correctly
 3. Ensure database is accessible
 4. Check network connectivity

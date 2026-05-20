@@ -1,5 +1,5 @@
 {
-  "name": "digital-provprotokoll-mobile-api",
+  "name": "hm-api",
   "version": "1.0.0",
   "description": "Mobile API for Digital Provprotokoll Application",
   "main": "src/server.js",

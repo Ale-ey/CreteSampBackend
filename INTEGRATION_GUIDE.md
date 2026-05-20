@@ -30,7 +30,7 @@ The mobile API needs access to these utilities from your main project:
 **Option 1: Symbolic Link (Recommended for Development)**
 
 ```bash
-# From the mobile-api directory
+# From the hm-api directory
 cd src
 ln -s ../../utils ./utils
 ln -s ../../lib ./lib
@@ -39,7 +39,7 @@ ln -s ../../lib ./lib
 **Option 2: Copy Files**
 
 ```bash
-# From the mobile-api directory
+# From the hm-api directory
 cp -r ../utils ./src/utils
 cp -r ../lib ./src/lib
 ```
@@ -59,7 +59,7 @@ mv ../utils/* ./
 mv ../lib/* ./
 
 # Link to both projects
-cd ../mobile-api
+cd ../hm-api
 npm link ../shared-utils
 
 cd ../
@@ -71,7 +71,7 @@ npm link ../shared-utils
 The mobile API needs these additional packages for protocol submission:
 
 ```bash
-cd mobile-api
+cd hm-api
 npm install @supabase/supabase-js date-fns
 ```
 
@@ -164,7 +164,7 @@ Content-Type: application/json
 ## File Structure After Integration
 
 ```
-mobile-api/
+hm-api/
 ├── src/
 │   ├── routes/
 │   │   ├── protocol-submission.routes.js  // New
@@ -185,7 +185,7 @@ mobile-api/
 If you don't want to duplicate utilities, you can proxy protocol submission requests to the main Next.js API:
 
 ```javascript
-// In mobile-api/src/routes/protocol-submission.routes.js
+// In hm-api/src/routes/protocol-submission.routes.js
 router.post('/', authenticateToken, async (req, res) => {
   try {
     // Forward request to main API

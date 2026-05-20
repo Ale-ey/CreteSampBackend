@@ -85,7 +85,7 @@ Read when implementing protocol submission:
 ### 1. Install Dependencies
 
 ```bash
-cd mobile-api
+cd hm-api
 npm install
 ```
 

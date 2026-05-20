@@ -77,7 +77,7 @@ POST /api/v1/auth/register
 ## 📁 Updated File Structure
 
 ```
-mobile-api/
+hm-api/
 ├── src/
 │   ├── routes/
 │   │   ├── auth.routes.js              ✅ UPDATED - All user types
